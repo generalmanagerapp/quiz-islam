@@ -35,7 +35,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 <header class="top">
   <div class="brand"><i aria-hidden="true">ق</i> Quiz · Islam</div>
-  <div style="display:flex;gap:8px"><button class="thm" id="adm" type="button">💬 Admin</button><button class="thm" id="thm" type="button">Thème clair</button></div>
+  <div style="display:flex;gap:8px"><button class="thm hidden" id="adm" type="button">💬 Admin</button><button class="thm" id="thm" type="button">Thème clair</button></div>
 </header>
 <p class="basmala" lang="ar" dir="rtl">بسم الله الرحمن الرحيم</p>
 
@@ -51,10 +51,33 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .cmeta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:7px}
 .go{color:var(--tagfg);font-weight:700}
 </style>
-<section id="home">
+<section id="login" class="hidden">
+  <div class="ad-card">
+    <h2>Connexion</h2>
+    <p>Entre ton prénom et le code d'accès donné par ta responsable de cours.</p>
+    <div class="tabs"><button id="tabst" class="on" type="button">Élève</button><button id="tabad" type="button">Admin</button></div>
+    <div id="pst">
+      <input class="fld" id="fname2" type="text" placeholder="Prénom" autocomplete="username" autocapitalize="words">
+      <input class="fld" id="fcode2" type="text" placeholder="Code d'accès" autocomplete="off" autocapitalize="characters">
+      <div class="err" id="sterr0" role="alert"></div>
+      <button class="btn gold" id="stgo" type="button">Entrer</button>
+    </div>
+    <div id="pad" class="hidden">
+      <div class="tabs"><button id="tabin" class="on" type="button">Connexion</button><button id="tabup" type="button">Créer mon compte</button></div>
+      <input class="fld" id="fname" type="text" placeholder="Prénom" autocomplete="username" autocapitalize="words">
+      <input class="fld" id="fpass" type="password" placeholder="Mot de passe (6 caractères min.)" autocomplete="current-password">
+      <input class="fld hidden" id="fcode" type="text" placeholder="Code d'accès admin" autocomplete="off" autocapitalize="off">
+      <div class="err" id="aerr" role="alert"></div>
+      <button class="btn gold" id="fgo" type="button">Se connecter</button>
+    </div>
+  </div>
+</section>
+
+<section id="home" class="hidden">
   <h1 class="h2">Choisis un cours</h1>
   <p class="lead">Une question ratée revient plus souvent. Elle est maîtrisée quand tu la réussis sans faute, ou 2 fois de suite après une erreur.</p>
   <div id="courses"></div>
+  <p class="foot" id="hmfoot"><span id="hmwho"></span> · <button id="hmout" type="button">Se déconnecter</button></p>
 </section>
 
 <section id="quiz" class="hidden">
@@ -128,18 +151,18 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
   <div class="qtop"><button class="back" id="adback" type="button">‹ Retour</button><div class="qttl">Admin · Corrections</div></div>
 
-  <div class="ad-card" id="auth">
-    <h2>Espace admin</h2>
-    <p>Réservé à Ahmed et à la responsable du cours, pour discuter des corrections à apporter.</p>
-    <div class="tabs"><button id="tabin" class="on" type="button">Connexion</button><button id="tabup" type="button">Créer mon compte</button></div>
-    <input class="fld" id="fname" type="text" placeholder="Prénom" autocomplete="username" autocapitalize="words">
-    <input class="fld" id="fpass" type="password" placeholder="Mot de passe (6 caractères min.)" autocomplete="current-password">
-    <input class="fld hidden" id="fcode" type="text" placeholder="Code d'accès admin" autocomplete="off" autocapitalize="off">
-    <div class="err" id="aerr" role="alert"></div>
-    <button class="btn gold" id="fgo" type="button">Se connecter</button>
+  <div class="tabs" id="adtabs" style="margin-top:12px"><button id="tabchat" class="on" type="button">Discussion</button><button id="tabstu" type="button">Élèves</button></div>
+
+  <div class="ad-card hidden" id="stbox">
+    <h2>Élèves</h2>
+    <p>Crée un accès par élève, puis donne-lui son prénom et son code. Tu vois ici sa progression.</p>
+    <div class="sendrow"><input class="fld" id="newst" type="text" placeholder="Prénom de l'élève" autocapitalize="words" style="margin:0"><button class="btn gold" id="addst" type="button">Ajouter</button></div>
+    <div class="err" id="sterr" role="alert"></div>
+    <div id="stlist"></div>
+    <div id="topmiss"></div>
   </div>
 
-  <div class="ad-card hidden" id="chatbox">
+  <div class="ad-card" id="chatbox">
     <h2 id="who">Discussion</h2>
     <p>Écris ici les corrections à faire. Tu peux copier un message ou toute la discussion pour me la donner.</p>
     <div class="chat" id="chat" aria-live="polite"></div>
@@ -166,7 +189,27 @@ import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmai
 import {getFirestore,doc,setDoc,getDoc,collection,addDoc,query,orderBy,limit,onSnapshot,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 var app=initializeApp({apiKey:"AIzaSyBc-gjfwgEkJRg3lo1bmkWXmv3FS82RjX0",authDomain:"quiz-islam-28a0e.firebaseapp.com",projectId:"quiz-islam-28a0e",storageBucket:"quiz-islam-28a0e.firebasestorage.app",messagingSenderId:"717149905087",appId:"1:717149905087:web:838166e15bcf892b34660a"});
 var auth=getAuth(app),db=getFirestore(app);
+var CFG={apiKey:"AIzaSyBc-gjfwgEkJRg3lo1bmkWXmv3FS82RjX0",authDomain:"quiz-islam-28a0e.firebaseapp.com",projectId:"quiz-islam-28a0e",storageBucket:"quiz-islam-28a0e.firebasestorage.app",messagingSenderId:"717149905087",appId:"1:717149905087:web:838166e15bcf892b34660a"};
+var secAuth=null;
 window.FB={
+  roleOf:async function(uid){
+    var s=await getDoc(doc(db,"staff",uid));if(s.exists())return{role:"staff",name:s.data().name};
+    var t=await getDoc(doc(db,"students",uid));if(t.exists())return{role:"student",name:t.data().name};
+    return null;
+  },
+  createStudent:async function(name,code,email,pw){
+    if(!secAuth)secAuth=getAuth(initializeApp(CFG,"sec"));
+    var c=await createUserWithEmailAndPassword(secAuth,email,pw);
+    var uid=c.user.uid;
+    try{await signOut(secAuth)}catch(e){}
+    await setDoc(doc(db,"students",uid),{name:name,code:code,by:auth.currentUser.uid});
+    return uid;
+  },
+  watchStudents:function(cb,err){return onSnapshot(collection(db,"students"),function(s){cb(s.docs.map(function(d){var x=d.data();return{uid:d.id,name:x.name,code:x.code}}))},err)},
+  watchProgress:function(cb,err){return onSnapshot(collection(db,"progress"),function(s){var m={};s.docs.forEach(function(d){var x=d.data();m[d.id]={data:x.data,updated:x.updated&&x.updated.toMillis?x.updated.toMillis():0}});cb(m)},err)},
+  removeStudent:async function(uid){await deleteDoc(doc(db,"students",uid));try{await deleteDoc(doc(db,"progress",uid))}catch(e){}},
+  saveProgress:function(uid,name,str){return setDoc(doc(db,"progress",uid),{name:name,data:str,updated:serverTimestamp()})},
+  loadProgress:async function(uid){var s=await getDoc(doc(db,"progress",uid));return s.exists()?s.data().data:null},
   onUser:function(cb){return onAuthStateChanged(auth,cb)},
   login:function(email,pw){return signInWithEmailAndPassword(auth,email,pw)},
   register:async function(email,pw,name,code){
@@ -293,25 +336,39 @@ var A, course=null, Q=[], N=0, S=null, cur=-1, locked=false;
 var $=function(id){return document.getElementById(id)};
 
 function fresh(n){var st=[];for(var i=0;i<n;i++)st.push({w:1,streak:0,wrong:0,seen:0});return{st:st,count:0,right:0,firstTry:0,last:-1,queue:[]}}
+var me=null;
+function skey(){return KEY+"-"+(me?me.uid:"anon")}
 function loadAll(){
   var a={theme:"emeraude",c:{}};
-  try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&d.c)a=d}}catch(e){}
-  // reprise de l'ancienne version (cours 1 seulement)
-  try{if(!a.c.islam){var o=localStorage.getItem(OLD);if(o){var od=JSON.parse(o);if(od&&od.st&&od.st.length===C1.length)a.c.islam=od}}}catch(e){}
+  try{var r=localStorage.getItem(skey());if(r){var d=JSON.parse(r);if(d&&d.c)a=d}}catch(e){}
+  if(me&&me.role==="staff"){
+    try{if(!Object.keys(a.c).length){var r2=localStorage.getItem(KEY);if(r2){var d2=JSON.parse(r2);if(d2&&d2.c)a=d2}}}catch(e){}
+    try{if(!a.c.islam){var o=localStorage.getItem(OLD);if(o){var od=JSON.parse(o);if(od&&od.st&&od.st.length===C1.length)a.c.islam=od}}}catch(e){}
+  }
   return a;
 }
-function saveAll(){try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}}
+var syncT=null;
+function schedSync(){
+  if(!me||!window.FB)return;clearTimeout(syncT);
+  syncT=setTimeout(function(){try{FB.saveProgress(me.uid,me.name,JSON.stringify(A)).catch(function(){})}catch(e){}},1500);
+}
+function saveAll(){if(!A)return;A.u=Date.now();try{localStorage.setItem(skey(),JSON.stringify(A))}catch(e){}schedSync()}
 function state(c){var s=A.c[c.id];if(!s||!s.st||s.st.length!==c.qs.length){s=A.c[c.id]=fresh(c.qs.length)}return s}
 function mastered(s,i){var t=s.st[i];return (t.streak>=1&&t.wrong===0)||t.streak>=2}
 function masteredCount(s){var c=0;for(var i=0;i<s.st.length;i++)if(mastered(s,i))c++;return c}
 
 /* ---------- thème ---------- */
 function applyTheme(){document.documentElement.setAttribute("data-theme",A.theme);$("thm").textContent=A.theme==="clair"?"Thème émeraude":"Thème clair"}
-$("thm").onclick=function(){A.theme=A.theme==="clair"?"emeraude":"clair";applyTheme();saveAll()};
+$("thm").onclick=function(){
+  var nt=document.documentElement.getAttribute("data-theme")==="clair"?"emeraude":"clair";
+  document.documentElement.setAttribute("data-theme",nt);$("thm").textContent=nt==="clair"?"Thème émeraude":"Thème clair";
+  if(A){A.theme=nt;saveAll()}
+};
 
 /* ---------- accueil ---------- */
 function showHome(){
   course=null;
+  $("admin").classList.add("hidden");$("login").classList.add("hidden");$("home").classList.remove("hidden");
   $("quiz").classList.add("hidden");$("foot").classList.add("hidden");$("home").classList.remove("hidden");
   var box=$("courses");box.innerHTML="";
   COURSES.forEach(function(c){
@@ -403,7 +460,7 @@ function answer(btn,ok){
   var p=document.createElement("span");p.textContent="Correction : "+q.e;fb.appendChild(p);
   var s=document.createElement("span");s.className="src";
   s.textContent=q.s+(ok?"":" · Cette question reviendra bientôt.");fb.appendChild(s);
-  $("report").classList.remove("hidden");
+  if(me&&me.role==="staff")$("report").classList.remove("hidden");
   var nx=$("next");nx.classList.remove("hidden");
   nx.textContent=masteredCount(S)===N?"Voir mon résultat":"Question suivante";
   try{fb.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}
@@ -471,6 +528,7 @@ $("tabin").onclick=function(){setMode("in")};
 $("tabup").onclick=function(){setMode("up")};
 
 function openAdmin(ref){
+  if(!(me&&me.role==="staff"))return;
   prev=(!$("quiz").classList.contains("hidden"))?"quiz":"home";
   if(ref!==undefined)draftRef=ref||"";
   $("home").classList.add("hidden");$("quiz").classList.add("hidden");$("foot").classList.add("hidden");
@@ -493,9 +551,8 @@ $("report").onclick=function(){
 };
 
 function renderAdmin(){
-  var logged=!!user&&!!uname;
-  $("auth").classList.toggle("hidden",logged);$("chatbox").classList.toggle("hidden",!logged);
-  if(logged){$("who").textContent="Discussion · "+uname;startWatch();renderDraft()}
+  if(!(me&&me.role==="staff"))return;
+  $("who").textContent="Discussion · "+uname;startWatch();renderDraft();
 }
 function renderDraft(){
   var ph=draftRef?"Correction pour : "+draftRef+"\n(écris ce qui doit changer)":"Ton message…";
@@ -551,19 +608,125 @@ async function sendMsg(){
 }
 $("msend").onclick=sendMsg;
 var registering=false;
+function loginErr(m){$("aerr").textContent=m;$("sterr0").textContent=m}
+function showLogin(){
+  $("home").classList.add("hidden");$("quiz").classList.add("hidden");$("admin").classList.add("hidden");$("foot").classList.add("hidden");
+  $("adm").classList.add("hidden");$("login").classList.remove("hidden");
+}
+async function startApp(){
+  A=loadAll();
+  if(window.FB&&navigator.onLine!==false){
+    try{var cl=await FB.loadProgress(me.uid);if(cl){var cd=JSON.parse(cl);if(cd&&cd.c&&(cd.u||0)>(A.u||0)){A=cd;try{localStorage.setItem(skey(),JSON.stringify(A))}catch(e){}}}}catch(e){}
+  }
+  user={uid:me.uid};uname=me.name;
+  $("adm").classList.toggle("hidden",me.role!=="staff");
+  $("hmwho").textContent="Connecté : "+me.name+(me.role==="staff"?" (admin)":"");
+  applyTheme();showHome();
+}
 async function handleUser(u){
-  if(!u){user=null;uname="";stopWatch();renderAdmin();return}
-  var nm=null;try{nm=await FB.staffName(u.uid)}catch(e){}
-  if(!nm){user=null;uname="";await FB.logout();$("aerr").textContent="Ce compte n'a pas accès à l'espace admin.";renderAdmin();return}
-  user=u;uname=nm;renderAdmin();
+  if(!u){me=null;user=null;uname="";stopWatch();stopStu();try{localStorage.removeItem("qi-last")}catch(e){}showLogin();return}
+  if(me&&me.uid===u.uid&&A)return; // déjà démarré (mode optimiste)
+  var r=null,ok=true;
+  try{r=await FB.roleOf(u.uid);if(r)localStorage.setItem("qi-role-"+u.uid,JSON.stringify(r))}
+  catch(e){ok=false;try{r=JSON.parse(localStorage.getItem("qi-role-"+u.uid))}catch(x){}}
+  if(!r){
+    if(ok){try{await FB.logout()}catch(e){}loginErr("Ce compte n'a plus d'accès. Demande un nouveau code.")}
+    else loginErr("Connexion internet requise.");
+    me=null;showLogin();return;
+  }
+  me={uid:u.uid,name:r.name,role:r.role};
+  try{localStorage.setItem("qi-last",JSON.stringify(me))}catch(e){}
+  startApp();
 }
 function bindFB(){
   if(fbOK||!window.FB)return;fbOK=true;
   FB.onUser(function(u){if(registering)return;handleUser(u)});
 }
+/* onglets connexion */
+$("tabst").onclick=function(){$("tabst").className="on";$("tabad").className="";$("pst").classList.remove("hidden");$("pad").classList.add("hidden")};
+$("tabad").onclick=function(){$("tabad").className="on";$("tabst").className="";$("pad").classList.remove("hidden");$("pst").classList.add("hidden")};
+$("stgo").onclick=async function(){
+  if(!window.FB){loginErr("Connexion internet requise.");return}
+  var n=$("fname2").value.trim(),code=$("fcode2").value.trim().toLowerCase().replace(/\s/g,""),s=slug(n);
+  if(!s||!code){$("sterr0").textContent="Entre ton prénom et ton code.";return}
+  $("stgo").disabled=true;$("sterr0").textContent="";
+  try{await FB.login(s+"."+code+"@quizislam.app","qi-"+code)}catch(e){$("sterr0").textContent=errMsg(e)}
+  $("stgo").disabled=false;
+};
+$("hmout").onclick=function(){if(window.FB)FB.logout();else handleUser(null)};
+
+/* ---------- élèves (admin) ---------- */
+var stuList=[],stuProg={},unsubS=null,unsubP=null;
+var ALPHA="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+function genCode(){var a=new Uint32Array(6);crypto.getRandomValues(a);var s="";for(var i=0;i<6;i++)s+=ALPHA[a[i]%ALPHA.length];return s}
+function stopStu(){if(unsubS){unsubS();unsubS=null}if(unsubP){unsubP();unsubP=null}stuList=[];stuProg={};var l=$("stlist");if(l)l.innerHTML=""}
+function startStu(){
+  if(unsubS||!window.FB)return;
+  unsubS=FB.watchStudents(function(l){stuList=l;renderStu()},function(){$("sterr").textContent="Accès refusé ou hors ligne."});
+  unsubP=FB.watchProgress(function(m){stuProg=m;renderStu()},function(){});
+}
+function summarize(str){
+  var out={per:[],wrong:0,miss:[]};
+  var obj=null;try{obj=JSON.parse(str)}catch(e){}
+  COURSES.forEach(function(c){
+    var s=obj&&obj.c&&obj.c[c.id],m=0;
+    if(s&&s.st&&s.st.length===c.qs.length){
+      for(var i=0;i<s.st.length;i++){if(mastered(s,i))m++;var w=s.st[i].wrong||0;out.wrong+=w;if(w>0)out.miss.push({c:c,i:i,w:w})}
+    }
+    out.per.push({t:c.title.replace(/^\d+\.\s*/,""),m:m,n:c.qs.length});
+  });
+  return out;
+}
+function accessText(s){return "Quiz — Cours d'islam\nLien : https://generalmanagerapp.github.io/quiz-islam/\nPrénom : "+s.name+"\nCode : "+s.code}
+function renderStu(){
+  var box=$("stlist");box.innerHTML="";
+  var agg={};
+  if(!stuList.length){var e=document.createElement("div");e.className="empty";e.textContent="Aucun élève pour l'instant.";box.appendChild(e)}
+  stuList.slice().sort(function(a,b){return a.name.localeCompare(b.name,"fr")}).forEach(function(s){
+    var d=document.createElement("div");d.className="msg";d.style.maxWidth="100%";d.style.marginTop="10px";
+    var mh=document.createElement("div");mh.className="mh";
+    var nm=document.createElement("b");nm.style.fontSize="16px";nm.textContent=s.name;mh.appendChild(nm);
+    var cd=document.createElement("span");cd.textContent="Code : "+s.code;cd.style.fontWeight="700";mh.appendChild(cd);
+    d.appendChild(mh);
+    var p=stuProg[s.uid],t=document.createElement("div");t.className="mt";t.style.fontSize="14px";
+    if(p&&p.data){
+      var sm=summarize(p.data);
+      t.textContent=sm.per.map(function(x){return x.t+" : "+x.m+"/"+x.n}).join("\n")+"\nErreurs : "+sm.wrong+(p.updated?"\nDernière activité : "+fmt(p.updated):"");
+      sm.miss.forEach(function(x){var k=x.c.id+"|"+x.i;agg[k]=agg[k]||{c:x.c,i:x.i,w:0,n:0};agg[k].w+=x.w;agg[k].n++});
+    }else t.textContent="Pas encore connecté.";
+    d.appendChild(t);
+    var ma=document.createElement("div");ma.className="ma";
+    var cp=document.createElement("button");cp.type="button";cp.textContent="Copier l'accès";cp.onclick=function(){copyText(accessText(s))};ma.appendChild(cp);
+    var dl=document.createElement("button");dl.type="button";dl.textContent="Retirer l'accès";dl.onclick=function(){if(confirm("Retirer l'accès de "+s.name+" ?"))FB.removeStudent(s.uid)};ma.appendChild(dl);
+    d.appendChild(ma);box.appendChild(d);
+  });
+  var tm=$("topmiss");tm.innerHTML="";
+  var arr=Object.keys(agg).map(function(k){return agg[k]}).sort(function(a,b){return b.w-a.w}).slice(0,5);
+  if(arr.length){
+    var h3=document.createElement("p");h3.style.cssText="margin:16px 0 4px;font-weight:700;color:var(--ink)";h3.textContent="Questions les plus ratées";tm.appendChild(h3);
+    arr.forEach(function(x){var q=x.c.qs[x.i],li=document.createElement("div");li.style.cssText="font-size:14px;margin:0 0 6px;color:var(--ink)";li.textContent=x.w+" erreur(s) · "+x.c.title+" — "+q.q;tm.appendChild(li)});
+  }
+}
+$("addst").onclick=async function(){
+  var n=$("newst").value.trim(),s=slug(n);
+  if(!s){$("sterr").textContent="Entre le prénom de l'élève.";return}
+  $("addst").disabled=true;$("sterr").textContent="";
+  var code=genCode(),lc=code.toLowerCase();
+  try{await FB.createStudent(n,code,s+"."+lc+"@quizislam.app","qi-"+lc);$("newst").value="";copyText("Quiz — Cours d'islam\nLien : https://generalmanagerapp.github.io/quiz-islam/\nPrénom : "+n+"\nCode : "+code);toast2("Accès créé et copié : "+n+" — "+code)}
+  catch(e){$("sterr").textContent=errMsg(e)}
+  $("addst").disabled=false;
+};
+function toast2(m){var e=$("sterr");e.style.color="var(--ok-fg)";e.textContent=m;setTimeout(function(){e.textContent="";e.style.color=""},4000)}
+$("tabchat").onclick=function(){$("tabchat").className="on";$("tabstu").className="";$("chatbox").classList.remove("hidden");$("stbox").classList.add("hidden")};
+$("tabstu").onclick=function(){$("tabstu").className="on";$("tabchat").className="";$("stbox").classList.remove("hidden");$("chatbox").classList.add("hidden");startStu()};
 if(window.FB)bindFB();else window.addEventListener("fb-ready",bindFB);
 
-A=loadAll();applyTheme();showHome();
+// démarrage : mode optimiste si une session est mémorisée (marche hors ligne)
+(function(){
+  var c=null;try{c=JSON.parse(localStorage.getItem("qi-last"))}catch(e){}
+  if(c&&c.uid){me=c;startApp()}else showLogin();
+  setTimeout(function(){if(!window.FB&&!me)loginErr("Connexion internet requise pour la première connexion.")},5000);
+})();
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
