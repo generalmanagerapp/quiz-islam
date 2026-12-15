@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="emeraude">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz — Cours d'islam</title>
+<meta name="theme-color" content="#0b1f19">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="Application de quiz de révision en français pour cinq cours d'islam : Al Islam, les degrés de l'islam, les 5 finalités de la religion, les bases de la religion et la saine nature (Al Fitrah). Questions à choix multiples avec explications ; les questions ratées reviennent plus souvent jusqu'à être maîtrisées. Thème émeraude et or ou thème clair, façon application de révision par cartes.">
+<style>
+:root,[data-theme=emeraude]{--bg:#0b1f19;--bg2:#0f2a22;--text:#eef3ef;--text2:#b9c9c0;--line2:#1d3d33;--gold:#c9a24a;--on-gold:#1b1405;--card:#fbf7ee;--ink:#1c2a24;--muted:#6f7f77;--line:#e6dfcf;--opt:#fff;--tagbg:#efe6d0;--tagfg:#7a5d1d;--green:#2f9e6a;--ok-bg:#e7f6ee;--ok-fg:#1e7a50;--ko-bg:#fbe9e7;--ko-fg:#a8352c;--btn:#1c3a30;--btn-fg:#fff;--shadow:0 10px 30px rgba(0,0,0,.35)}
+[data-theme=clair]{--bg:#f6f3ea;--bg2:#fff;--text:#1d2b25;--text2:#4f5f57;--line2:#e3ddcc;--gold:#9a7a2a;--on-gold:#fff;--card:#fff;--ink:#1d2b25;--muted:#6a7a72;--line:#e6dfcf;--opt:#faf7ef;--tagbg:#efe6d0;--tagfg:#7a5d1d;--green:#1f6b4f;--ok-bg:#e1f3e8;--ok-fg:#1e7a50;--ko-bg:#fbe9e7;--ko-fg:#a8352c;--btn:#1f6b4f;--btn-fg:#fff;--shadow:0 6px 20px rgba(60,50,20,.10)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:620px;margin:0 auto;padding:14px 16px 56px}
+button{font:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;padding:6px 0 4px}
+.brand{font-weight:700;font-size:18px;color:var(--text);display:flex;align-items:center;gap:8px}
+.brand i{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--gold);color:var(--on-gold);font:700 15px "Amiri",serif;font-style:normal}
+.thm{background:transparent;color:var(--text2);border:1px solid var(--line2);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:36px}
+.basmala{font-family:"Amiri","Traditional Arabic",serif;font-size:24px;text-align:center;color:var(--gold);margin:10px 0 2px}
+</style>
+<header class="top">
+  <div class="brand"><i aria-hidden="true">ق</i> Quiz · Islam</div>
+  <button class="thm" id="thm" type="button">Thème clair</button>
+</header>
+<p class="basmala" lang="ar" dir="rtl">بسم الله الرحمن الرحيم</p>
+
+<style>
+.h2{font-size:22px;margin:14px 0 2px}
+.lead{color:var(--text2);margin:0 0 14px;font-size:15px}
+.course{background:var(--card);color:var(--ink);border-radius:20px;padding:16px;margin:0 0 12px;box-shadow:var(--shadow);border:0;width:100%;text-align:left;cursor:pointer;display:block}
+.course:hover{transform:translateY(-1px)}
+.course b{display:block;font-size:18px;margin:0 0 2px}
+.course small{display:block;color:var(--muted);font-size:13.5px;margin-bottom:10px}
+.mini{height:7px;background:var(--line);border-radius:7px;overflow:hidden}
+.mini span{display:block;height:100%;background:var(--green);border-radius:7px}
+.cmeta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:7px}
+.go{color:var(--tagfg);font-weight:700}
+</style>
+<section id="home">
+  <h1 class="h2">Choisis un cours</h1>
+  <p class="lead">Une question ratée revient plus souvent. Elle est maîtrisée quand tu la réussis sans faute, ou 2 fois de suite après une erreur.</p>
+  <div id="courses"></div>
+</section>
+
+<section id="quiz" class="hidden">
+<style>
+.qtop{display:flex;align-items:center;gap:10px;margin:6px 0 10px}
+.back{background:transparent;color:var(--text);border:1px solid var(--line2);border-radius:12px;padding:8px 12px;cursor:pointer;min-height:40px}
+.qttl{font-weight:700;font-size:16px;flex:1;line-height:1.25}
+.bar{display:flex;justify-content:space-between;font-size:13px;color:var(--text2);margin:6px 0 6px}
+.track{height:8px;background:var(--line2);border-radius:8px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--gold);border-radius:8px;transition:width .4s}
+.card{background:var(--card);color:var(--ink);border-radius:22px;padding:20px 18px;margin-top:16px;box-shadow:var(--shadow)}
+.tag{display:inline-block;font-size:12px;font-weight:700;background:var(--tagbg);color:var(--tagfg);padding:3px 10px;border-radius:999px}
+.tag.again{background:var(--ko-bg);color:var(--ko-fg)}
+.q{font-size:19px;line-height:1.4;margin:12px 0 16px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;color:var(--ink);background:var(--opt);border:2px solid var(--line);border-radius:14px;padding:13px 14px;margin:0 0 10px;cursor:pointer;min-height:50px;font-size:15.5px}
+.opt:hover:not(:disabled){border-color:var(--gold)}
+.opt.ok{background:var(--ok-bg);border-color:var(--green);color:var(--ink)}
+.opt.ko{background:var(--ko-bg);border-color:#d4554b}
+.opt:disabled{cursor:default}
+.fb{margin-top:6px;padding:14px;border-radius:14px;font-size:15px}
+.fb.ok{background:var(--ok-bg);color:var(--ink)}
+.fb.ko{background:var(--ko-bg);color:var(--ink)}
+.fb strong{display:block;margin-bottom:4px}
+.fb.ok strong{color:var(--ok-fg)}
+.fb.ko strong{color:var(--ko-fg)}
+.fb .src{display:block;margin-top:8px;color:var(--muted);font-size:13px}
+.btn{font-weight:700;font-size:16px;background:var(--btn);color:var(--btn-fg);border:0;border-radius:14px;padding:14px 22px;margin-top:14px;cursor:pointer;min-height:50px;width:100%}
+.btn.gold{background:var(--gold);color:var(--on-gold)}
+.btn.light{background:transparent;color:var(--ink);border:2px solid var(--line)}
+</style>
+  <div class="qtop"><button class="back" id="back" type="button">‹ Cours</button><div class="qttl" id="qttl"></div></div>
+  <div class="bar"><span id="progTxt"></span><span id="countTxt"></span></div>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <main class="card" id="card">
+    <span class="tag" id="tag">Question</span>
+    <p class="q" id="qText"></p>
+    <div id="opts"></div>
+    <div id="fb" class="fb hidden" role="status"></div>
+    <button class="btn hidden" id="next" type="button">Question suivante</button>
+  </main>
+  <section class="card hidden" id="end"></section>
+</section>
+
+<style>
+.foot{text-align:center;margin-top:20px;font-size:13px;color:var(--text2)}
+.foot button{background:none;border:0;color:var(--text2);text-decoration:underline;cursor:pointer;padding:8px}
+</style>
+<p class="foot hidden" id="foot"><button id="reset" type="button">Recommencer ce cours à zéro</button></p>
+
+</div>
+
+<script>
+var C1=[
+{q:"Le mot « Islam » vient de la racine Sin-Lam-Mim, qui forme le verbe « salima ». Que signifie ce verbe ?",o:["Être préservé","Combattre","Voyager","Apprendre"],e:"Le verbe « salima » signifie « être préservé ». De là viennent salim (en bonne santé), salam (paix) et islam.",s:"Définition — sens linguistique"},
+{q:"Quel est le sens religieux de l'Islam ?",o:["La soumission à Allah en L'unifiant, en Lui obéissant et en désavouant le polythéisme","Une simple tradition familiale transmise par les parents","La connaissance des événements passés des prophètes","Le fait d'accomplir uniquement les actes d'adoration visibles"],e:"Au sens religieux : se soumettre à Allah en l'unifiant, s'assujettir à Lui en Lui obéissant, et se désavouer du polythéisme et de ses adeptes.",s:"Définition — sens religieux"},
+{q:"D'après le hadith d'Abdallah ibn Omar (Muslim n°16), l'Islam est bâti sur combien de choses ?",o:["Cinq","Trois","Six","Sept"],e:"« L'Islam est bâti sur cinq choses » : unifier Allah, la prière, la zakat, le jeûne du Ramadan et le pèlerinage.",s:"Les 5 piliers"},
+{q:"Quel est le tout premier pilier de l'Islam ?",o:["La double attestation de foi (achahadatan)","La prière","Le jeûne du Ramadan","L'aumône légale (zakat)"],e:"C'est le pilier le plus grand et la base de la religion : sans lui, aucune œuvre n'est acceptée. C'est pour cela que le Prophète ﷺ l'a cité en premier.",s:"1er pilier"},
+{q:"Pourquoi appelle-t-on la chahada la « double attestation » ?",o:["Car on atteste deux choses : nulle divinité digne d'adoration sauf Allah, et Mohammed est Son Messager","Car on la prononce deux fois par jour","Car elle se récite en arabe puis en français","Car elle remplace à la fois la prière et la zakat"],e:"On atteste de 2 choses : 1) que nulle divinité n'est digne d'adoration en dehors d'Allah ; 2) que Mohammed est Son Messager.",s:"1er pilier — la double attestation"},
+{q:"« La ilaha illa Allah » repose sur deux piliers. Lesquels ?",o:["La négation (rejeter tout ce qui est adoré en dehors d'Allah) et l'affirmation (adorer Allah seul)","La crainte et l'espoir","La science et la patience","La prière et le jeûne"],e:"1er pilier : la négation (« la ilaha »), qui consiste à rejeter et mécroire en tout ce qui est adoré en dehors d'Allah. 2e pilier : l'affirmation (« illa Allah »), adorer Allah seul sans rien Lui associer. Les deux sont obligatoires et indissociables.",s:"Les 2 piliers de la parole"},
+{q:"Dans « al ilaah » (ou « al ma'boud »), de quoi s'agit-il ?",o:["De tout ce qui est adoré (une divinité : planète, personne, pierre, animal, statue…)","De la personne qui prie","Du livre sacré","Du lieu de prière"],e:"« Al ilaah » désigne tout ce qui est adoré. Seul Allah mérite d'être adoré en vérité.",s:"Explication de la parole"},
+{q:"Combien de conditions la parole « la ilaha illa Allah » comporte-t-elle dans ce cours ?",o:["Huit","Trois","Cinq","Douze"],e:"Huit conditions, comparées aux dents d'une clé : il faut toutes les comprendre et les mettre en pratique pour ouvrir la porte.",s:"Les conditions de « la ilaha illa Allah »"},
+{q:"1re condition : la science. À quoi s'oppose-t-elle ?",o:["À l'ignorance","Au doute","Au rejet","À la haine"],e:"La science (el 'ilm) s'oppose à l'ignorance : comprendre les piliers de la parole, qu'elle implique une négation et une affirmation, et unifier Allah dans l'adoration.",s:"Condition 1"},
+{q:"Dans la sourate Mohammed (v. 19), Allah dit « Sache donc… » avant « …qu'il n'y a point de divinité à part Allah ». Que montre cet ordre ?",o:["La science précède la parole et les actes","Les actes passent avant la science","La science est facultative","Seul l'imam doit apprendre"],e:"Allah commence par ordonner la science (« fa'lam »), puis les œuvres. L'imam Boukhari a intitulé un chapitre : « La science avant la parole et les actes ».",s:"Condition 1 — la science d'abord"},
+{q:"2e condition : la sincérité. À quoi s'oppose-t-elle ?",o:["Au chirk et à l'ostentation","À l'ignorance","À la paresse","À la rigueur"],e:"La sincérité (el ikhlass) s'oppose au chirk et à l'ostentation : dans tes adorations, tu recherches l'agrément d'Allah Seul, sans rien Lui associer.",s:"Condition 2"},
+{q:"D'après le hadith d'Abou Hourayrah (Boukhari 99), qui sera le plus heureux de l'intercession du Prophète ﷺ le Jour de la Résurrection ?",o:["Celui qui a dit « la ilaha illa Allah » avec sincérité du cœur","Celui qui a le plus de biens","Celui qui a le plus voyagé","Celui qui a jeûné tous les jours"],e:"« L'homme le plus heureux de mon intercession sera celui qui, avec sincérité de cœur, aura prononcé « la ilaha illa Allah » ».",s:"Condition 2 — la sincérité"},
+{q:"3e condition : l'acceptation. À quoi s'oppose-t-elle, et sous combien de formes ?",o:["Au rejet, sous 2 formes (rejet véritable et rejet d'ignorance)","À la haine, sous 3 formes","Au doute, sous 1 seule forme","À l'hypocrisie, sous 4 formes"],e:"L'acceptation (el qabul) s'oppose au rejet : le rejet véritable (on comprend la parole et on la rejette, comme les mécréants de Quraysh) et le rejet d'ignorance (on ne connaît pas l'islam).",s:"Condition 3"},
+{q:"4e condition : l'amour. À quoi s'oppose-t-il ?",o:["À la haine","Au doute","À l'ignorance","Au délaissement"],e:"L'amour (el mahabba) s'oppose à la haine : aimer cette parole, l'islam, les musulmans qui obéissent à Allah, et détester ce qui la contredit.",s:"Condition 4"},
+{q:"Selon le hadith des « trois choses qui font savourer la douceur de la foi », laquelle N'EN FAIT PAS partie ?",o:["Posséder beaucoup de richesses","Qu'Allah et Son Messager soient plus chers que tout le reste","Aimer une personne uniquement pour Allah","Détester retourner à la mécréance après qu'Allah en a sauvé, comme on déteste être jeté dans le feu"],e:"Les trois sont : Allah et Son Messager plus chers que tout ; aimer une personne uniquement pour Allah ; détester retourner à la mécréance comme on déteste être jeté dans le feu.",s:"Condition 4 — l'amour"},
+{q:"5e condition : la soumission. À quoi s'oppose-t-elle, et que dit le verset de Luqman (v. 22) de celui qui se soumet à Allah en faisant le bien ?",o:["Au délaissement ; il s'accroche à l'anse la plus ferme","À l'amour ; il atteint la richesse","Au rejet ; il devient un prophète","À la science ; il n'a plus rien à apprendre"],e:"La soumission (el inqiyad) s'oppose au délaissement : obéir à Allah en suivant Ses ordres et en délaissant Ses interdits. Celui qui le fait « s'accroche réellement à l'anse la plus ferme ».",s:"Condition 5"},
+{q:"Sourate An-Nisa (v. 65) : quelles sont les 3 étapes de la soumission, dans l'ordre ?",o:["Revenir au Coran et à la Sunna, ne ressentir aucune gêne dans le cœur, puis se soumettre en appliquant la décision","Se soumettre, discuter la décision, puis revenir au Coran","Ressentir de la gêne, puis juger soi-même, puis oublier","Appliquer la décision, puis la contester, puis la corriger"],e:"1) Revenir au Coran et à la Sunna ; 2) aucune opposition ni gêne dans les cœurs envers la décision ; 3) se soumettre complètement en l'appliquant.",s:"Condition 5 — les 3 étapes"},
+{q:"6e condition : la certitude. À quoi s'oppose-t-elle ?",o:["Au doute","À la sincérité","À l'amour","Au rejet"],e:"La certitude (el yakine) s'oppose au doute. Les vrais croyants croient en Allah et en Son Messager puis ne doutent plus (sourate Al Hujurat, v. 15). Celui qui doute ou hésite voit sa parole non acceptée.",s:"Condition 6"},
+{q:"7e condition : la véracité. À quoi s'oppose-t-elle ?",o:["À l'hypocrisie et au mensonge","À l'ignorance","À la haine","À la soumission"],e:"La véracité (as sidq) s'oppose à l'hypocrisie ou au mensonge : le cœur doit attester de la parole comme la langue. À l'inverse, celui qui la prononce seulement avec la langue mais la rejette du cœur est un hypocrite.",s:"Condition 7"},
+{q:"8e condition : mécroire en tout ce qui est adoré en dehors d'Allah (le « taghout »). Que dit le hadith rapporté par Muslim (23) sur le sang et les biens ?",o:["Ils deviennent sacrés pour celui qui dit « la ilaha illa Allah » ET qui mécroit en ce qui est adoré en dehors d'Allah","Ils deviennent sacrés dès qu'on prononce la parole, même sans y croire","Ils deviennent sacrés seulement après le pèlerinage","Ils ne sont jamais sacrés"],e:"La sacralité des biens et du sang dépend de deux actes : prononcer la parole « la ilaha illa Allah », et se désavouer de tout ce qui est adoré en dehors d'Allah. La parole et l'action sont toutes deux nécessaires.",s:"Condition 8"}
+];
+var C2=[
+{q:"Combien de degrés compte la religion dans ce schéma en pyramide ?",o:["Trois : Al Islam, Al Iman et Al Ihsan","Deux : Al Islam et Al Iman","Cinq : un par pilier de l'Islam","Quatre : Islam, Iman, Ihsan et Taqwa"],e:"Le schéma présente trois degrés : Al Islam (la soumission), Al Iman (la foi) et Al Ihsan (l'excellence).",s:"Les degrés de l'islam"},
+{q:"Que signifie Al Islam, le premier degré ?",o:["La soumission","La foi","L'excellence","La patience"],e:"Al Islam, c'est la soumission. Celui qui est à ce degré est un « muslim ».",s:"Degré 1 — Al Islam"},
+{q:"Combien de piliers comporte Al Islam ?",o:["Cinq","Six","Sept","Quatre"],e:"Cinq piliers : la double attestation de foi, la prière, l'aumône légale (zakat), le jeûne du Ramadan et le hajj pour celui qui en a les moyens.",s:"Degré 1 — Al Islam"},
+{q:"Lequel de ces éléments N'EST PAS un des 5 piliers de l'Islam ?",o:["La foi au destin bon ou mauvais","La double attestation de foi","Le jeûne du Ramadan","Le hajj pour celui qui en a les moyens"],e:"La foi au destin bon ou mauvais est un des piliers de l'Iman (la foi), pas de l'Islam.",s:"Degré 1 — Al Islam"},
+{q:"Que signifie Al Iman, le deuxième degré ?",o:["La foi","La soumission","L'excellence","L'aumône légale"],e:"Al Iman, c'est la foi. Celui qui est à ce degré est un « mu'min ».",s:"Degré 2 — Al Iman"},
+{q:"Combien de piliers comporte Al Iman ?",o:["Six","Cinq","Sept","Huit"],e:"Six piliers : la foi en Allah, aux anges, aux Livres, aux Messagers, au Jour dernier et au destin bon ou mauvais.",s:"Degré 2 — Al Iman"},
+{q:"Lequel de ces éléments fait partie des piliers de l'Iman ?",o:["La foi au Jour dernier","La prière","Le jeûne du Ramadan","Le pèlerinage"],e:"La foi en Allah, aux anges, aux Livres, aux Messagers, au Jour dernier et au destin. La prière, le jeûne et le pèlerinage sont des piliers de l'Islam.",s:"Degré 2 — Al Iman"},
+{q:"Comment appelle-t-on celui qui est au degré de l'Iman ?",o:["Un mu'min","Un muslim","Un muhsin","Un muhajir"],e:"Islam : muslim. Iman : mu'min. Ihsan : muhsin.",s:"Les 3 degrés"},
+{q:"En quoi consiste Al Ihsan, le troisième degré ?",o:["Adorer Allah comme si tu Le voyais, car si tu ne Le vois pas, Lui te voit","Connaître tout le Coran par cœur","Accomplir toutes ses prières en groupe","Donner la zakat deux fois par an"],e:"Al Ihsan, c'est l'excellence : adorer Allah comme si tu Le voyais, car si tu ne Le vois pas, Lui te voit.",s:"Degré 3 — Al Ihsan"},
+{q:"Comment appelle-t-on celui qui est au degré de l'Ihsan ?",o:["Un muhsin","Un mu'min","Un muslim","Un muhajir"],e:"Celui qui atteint l'excellence est un « muhsin ».",s:"Degré 3 — Al Ihsan"},
+{q:"Dans la pyramide, quel degré est au sommet et quel degré est à la base ?",o:["Al Ihsan au sommet, Al Islam à la base","Al Islam au sommet, Al Ihsan à la base","Al Iman au sommet, Al Islam à la base","Al Ihsan au sommet, Al Iman à la base"],e:"On monte de la base vers le sommet : Al Islam (la soumission), puis Al Iman (la foi), puis Al Ihsan (l'excellence).",s:"Les 3 degrés"}
+];
+
+var C3=[
+{q:"Quel est le but pour lequel Allah nous a mis sur terre, d'après ce cours ?",o:["L'adorer Seul","Accumuler des biens","Construire des villes","Voyager de pays en pays"],e:"Allah nous a mis sur terre pour L'adorer Seul, et nous a donné un cadre pour réussir cette mission : Sa législation, la chari'a.",s:"Introduction"},
+{q:"Qu'est-ce que la chari'a dans ce cours ?",o:["La législation divine, le cadre donné pour réussir notre mission","Un recueil de l'histoire des prophètes","Le calendrier des fêtes religieuses","Une école de langue arabe"],e:"La chari'a est la législation d'Allah, donnée à l'homme comme cadre pour réussir sa mission : L'adorer Seul.",s:"Introduction"},
+{q:"Qu'est-ce que tous les Prophètes ont en commun ?",o:["Une croyance identique : le tawhid, l'adoration d'Allah l'Unique","Les mêmes lois détaillées","La même langue","Le même peuple"],e:"Tous les Prophètes sont venus avec la même croyance (at-tawhid) mais des législations différentes.",s:"Introduction"},
+{q:"Que sont tous les ordres, interdits et conseils de la législation divine ?",o:["Une préservation pour l'homme","Une simple tradition","Une punition","Une épreuve sans but"],e:"Tout ce qui est ordonné, interdit ou conseillé n'est ni plus ni moins qu'une préservation pour l'homme.",s:"Introduction"},
+{q:"Combien de finalités la chari'a préserve-t-elle ?",o:["Cinq","Trois","Sept","Dix"],e:"Cinq finalités : la religion, la vie, la raison, la filiation (descendance, honneur) et les biens.",s:"Les 5 finalités"},
+{q:"Laquelle de ces choses N'EST PAS une des 5 finalités ?",o:["La préservation du pouvoir politique","La préservation de la religion","La préservation de la raison","La préservation des biens"],e:"Les 5 finalités sont : la religion, la vie, la raison, la filiation et les biens.",s:"Les 5 finalités"},
+{q:"Quelle finalité est la plus importante et la condition sine qua non de l'entrée au paradis ?",o:["La préservation de la religion","La préservation de la vie","La préservation des biens","La préservation de la raison"],e:"La religion est la chose la plus importante, la plus précieuse : la condition sine qua non de notre entrée au paradis.",s:"Finalité 1 — la religion"},
+{q:"Quel exemple illustre la préservation de la religion ?",o:["L'interdiction du chirk et l'obligation de pratiquer la religion","L'interdiction du vol","L'interdiction de l'alcool","L'interdiction de l'adultère"],e:"Exemples du cours : l'interdiction du chirk (l'association à Allah) et l'obligation de pratiquer la religion.",s:"Finalité 1 — la religion"},
+{q:"Quel exemple illustre la préservation de la vie ?",o:["L'interdiction du meurtre","L'interdiction du chirk","L'interdiction des jeux de hasard","L'obligation de maintenir les liens de parenté"],e:"La vie est sacrée et précieuse : Allah a interdit le meurtre.",s:"Finalité 2 — la vie"},
+{q:"À quoi sert la raison, d'après le cours ?",o:["À comprendre sa religion, distinguer le bien du mal et évaluer un danger","À gagner de l'argent","À retenir des dates","À éviter la prière"],e:"La raison est le moyen de comprendre sa religion, de distinguer le bien du mal, mais aussi d'évaluer un danger.",s:"Finalité 3 — la raison"},
+{q:"Pourquoi l'alcool est-il interdit, d'après ce cours ?",o:["Il altère la raison et amène l'homme à mettre sa vie en danger, à commettre des meurtres, des vols, la fornication","Parce qu'il coûte cher","Parce qu'il a mauvais goût","Parce qu'il n'est interdit que pendant le pèlerinage"],e:"L'interdiction de l'alcool préserve la raison : il l'altère et peut amener l'homme à mettre sa vie en danger, à commettre des meurtres, des vols, la fornication.",s:"Finalité 3 — la raison"},
+{q:"Quels exemples illustrent la préservation de la filiation (descendance, honneur) ?",o:["L'interdiction de l'adultère et du viol, l'obligation de maintenir les liens de parenté","L'interdiction du vol et de la triche","L'interdiction de l'alcool","L'obligation de faire la prière"],e:"Allah a préservé l'honneur et la descendance car la famille assure la continuité de la vie.",s:"Finalité 4 — la filiation"},
+{q:"Quels exemples illustrent la préservation des biens ?",o:["L'interdiction du vol, de la triche et des jeux de hasard","L'interdiction de l'alcool","L'interdiction du meurtre","L'interdiction du chirk"],e:"Les biens des musulmans sont sacrés : la chari'a interdit le vol, la triche et les jeux de hasard.",s:"Finalité 5 — les biens"},
+{q:"Pourquoi la législation islamique préserve-t-elle les biens ?",o:["Pour assurer la sécurité de chaque individu et de toute la société","Pour enrichir l'État","Pour interdire tout commerce","Pour limiter les dons"],e:"Elle préserve les biens afin d'assurer aussi bien une sécurité individuelle qu'à l'ensemble de la société.",s:"Finalité 5 — les biens"}
+];
+
+var C4=[
+{q:"Selon le hadith d'Anas (Ibn Maja), apprendre la science religieuse est…",o:["Une obligation pour chaque musulman","Une recommandation réservée aux savants","Un droit réservé aux hommes","Une obligation pour les enfants seulement"],e:"« Apprendre la science est une obligation pour chaque musulman ». Hadith authentifié par Cheikh Albani (Sahih Targhib n°72).",s:"A. Le jugement de la science religieuse"},
+{q:"À qui s'adresse cette obligation d'apprendre ?",o:["À tout musulman, homme ou femme","Seulement aux hommes","Seulement aux imams","Seulement à ceux qui étudient à l'université"],e:"L'obligation de la science religieuse concerne tout musulman, aussi bien homme que femme.",s:"A. Le jugement de la science religieuse"},
+{q:"En quelles parties cette obligation se divise-t-elle ?",o:["Deux : l'obligation individuelle (fard 'ain) et l'obligation communautaire (fard el kifaya)","Trois : obligatoire, recommandé et permis","Une seule partie","Quatre : savoir, application, propagation, patience"],e:"Deux parties : le fard 'ain (individuel) et le fard el kifaya (communautaire).",s:"A. Le jugement de la science religieuse"},
+{q:"Qu'est-ce que le fard 'ain ?",o:["L'obligation individuelle : la science obligatoire à tous, comme les adorations quotidiennes","L'obligation qui incombe à une partie de la communauté","Une science réservée aux savants","Une science facultative"],e:"Le fard 'ain est la science obligatoire à tous, par exemple les adorations quotidiennes.",s:"A. Fard 'ain"},
+{q:"Quelles sont parmi les premières sciences que nous devons apprendre (fard 'ain) ?",o:["La croyance (aquida), la prière, le jeûne, la purification","L'héritage, le lavage mortuaire, l'adhan","L'histoire et la géographie","La médecine et l'astronomie"],e:"Parmi les premières sciences à apprendre : la croyance (aquida), la prière, le jeûne et la purification.",s:"A. Fard 'ain"},
+{q:"Qu'est-ce que le fard el kifaya ?",o:["Une obligation qui incombe à une partie de la communauté (au minimum) et décharge les autres","Une obligation pour chaque personne","Un acte déconseillé","Une obligation réservée aux savants"],e:"Le fard el kifaya incombe au minimum à une partie de la communauté, ce qui décharge l'autre partie.",s:"A. Fard el kifaya"},
+{q:"Que se passe-t-il si personne dans la communauté n'apprend ces sciences (fard el kifaya) ?",o:["Tout le monde tombe dans le péché","Seuls les savants sont blâmés","Rien","Seul l'imam est responsable"],e:"Attention : si aucune personne de la communauté n'apprend ces sciences, tout le monde tombe dans le péché.",s:"A. Fard el kifaya"},
+{q:"Lequel de ces éléments est un exemple de fard el kifaya ?",o:["La science de l'héritage","La prière quotidienne","Le jeûne du Ramadan","La purification avant la prière"],e:"Exemples de fard el kifaya : la science de l'héritage, le lavage mortuaire, l'adhan pour les hommes…",s:"A. Fard el kifaya"},
+{q:"Sourate Adh-Dhariyat (v. 56) : quel est le but de l'apprentissage de la science ?",o:["Adorer Allah Seul sans associé, pour atteindre ce pourquoi nous avons été créés","Obtenir un diplôme","Gagner la reconnaissance des autres","Dominer les autres"],e:"« Je n'ai créé les jinns et les hommes que pour qu'ils M'adorent ». La science est un moyen d'atteindre ce but.",s:"A. Le but de la science"},
+{q:"Dans quel ordre se présentent les 4 étapes du savoir ?",o:["Le savoir, l'application, la propagation, la patience","L'application, le savoir, la patience, la propagation","Le savoir, la patience, l'application, la propagation","La propagation, le savoir, l'application, la patience"],e:"1. Le savoir (la science) ; 2. L'application (la mise en pratique) ; 3. La propagation (la transmission) ; 4. La patience.",s:"B. Les objectifs du savoir"},
+{q:"Quelle sourate cite ceux qui croient, font de bonnes œuvres, s'enjoignent la vérité et l'endurance ?",o:["Sourate Al Asr","Sourate Al Fatiha","Sourate Al Ikhlas","Sourate An-Nas"],e:"Sourate Al Asr : « Par le Temps ! Certes l'homme est en perdition, sauf ceux qui croient et accomplissent les bonnes œuvres, s'enjoignent mutuellement la vérité et s'enjoignent mutuellement l'endurance. »",s:"B. Les objectifs du savoir"},
+{q:"À quoi la science est-elle comparée dans le cours ?",o:["À un arbre dont les fruits sont les actes","À un fleuve qui ne s'arrête jamais","À une montagne","À une lampe qui s'éteint"],e:"La science n'est pas un but en soi : elle est semblable à un arbre dont les fruits sont les actes.",s:"B. Les objectifs du savoir"},
+{q:"D'après ‘Aïcha, que valent les 2 unités de la prière du fajr ?",o:["Elles sont meilleures que la vie d'ici-bas et ce qui s'y trouve","Elles sont obligatoires pour tous","Elles sont réservées au Ramadan","Elles remplacent le pèlerinage"],e:"Il s'agit de la prière surérogatoire de 2 unités effectuée le matin : un mérite immense que l'on ne connaît qu'en apprenant.",s:"B. Les objectifs du savoir"},
+{q:"Selon le hadith « Transmettez de moi… » (Sahih Jami' 1243), que doit-on transmettre ?",o:["Ne serait-ce qu'un verset","Uniquement des livres entiers","Rien tant qu'on n'est pas savant","Seulement ce qu'on a mémorisé en arabe"],e:"Le musulman doit transmettre les versets et hadiths qu'il a appris, en commençant par ses proches : pas besoin d'atteindre les hauts degrés de la science.",s:"B. Transmettre la science"},
+{q:"Comment la science (el ilm) est-elle définie dans le cours ?",o:["Connaître la vérité par sa preuve","Mémoriser beaucoup de textes","Suivre l'avis de la majorité","Connaître les dates historiques"],e:"La science, c'est connaître la vérité par sa preuve. Toute science religieuse doit être accompagnée de preuve (dalil).",s:"C. La science et ses conditions"},
+{q:"Quelles sont les 4 preuves citées dans le cours ?",o:["Le Coran, la Sunna, le consensus (ijma') et l'analogie (qiyas)","Le Coran, la Sunna, la coutume et l'opinion","Le Coran, la raison, le rêve et la tradition","La Sunna, l'avis du savant, l'intuition et la coutume"],e:"Les 4 preuves : le Coran, la Sunna, le consensus (el ijma') et l'analogie (el qiyas).",s:"C. La science et ses conditions"},
+{q:"Quelles sont les seules preuves dans la science de la croyance (aquida) ?",o:["Le Coran et la Sunna","Le consensus et l'analogie","L'analogie seule","La coutume"],e:"Le Coran et la Sunna sont les seules preuves de la science de la croyance : universels, jamais changés ni falsifiés jusqu'à la fin des temps.",s:"C. La science et ses conditions"},
+{q:"Qu'est-ce que le consensus (el ijma') ?",o:["L'unanimité des savants musulmans d'une époque sur une question religieuse","L'accord des habitants d'une ville","Le vote de la majorité","L'avis du plus âgé"],e:"El ijma' : l'unanimité de savants musulmans d'une époque donnée sur une question religieuse.",s:"C. Les preuves"},
+{q:"Qu'est-ce que l'analogie (el qiyas), par exemple drogue / alcool ?",o:["Donner à un fait au statut inconnu le même statut qu'un fait connu, car la raison de la loi est la même","Comparer deux savants entre eux","Imiter ses voisins","Interpréter un rêve"],e:"On attribue à un fait dont le statut est inconnu le statut d'un fait connu, car les deux sont légiférés pour la même raison (ex : la drogue et l'alcool).",s:"C. Les preuves"},
+{q:"Quelle est la différence entre l'ignorance simple et l'ignorance double ?",o:["Simple : on ne sait pas et on le sait. Double : on ne sait pas ET on pense savoir","Simple : on connaît peu. Double : on connaît beaucoup","Simple : on refuse d'apprendre. Double : on enseigne","Il n'y a aucune différence"],e:"L'opposé de la science est l'ignorance, de 2 types : simple (on ne sait pas et on sait que l'on ne sait pas) et double (on ne sait pas ET on pense savoir).",s:"C. L'ignorance"}
+];
+
+var C5=[
+{q:"Que signifie la saine nature (Al Fitrah) sur laquelle Allah a créé l'Homme ?",o:["La personne est prédisposée à l'adoration d'Allah et en recherche de la vérité (Al Haqq)","L'homme naît en connaissant tous les détails de la loi","L'homme naît sans aucune prédisposition","L'homme doit choisir sa religion à l'âge de 7 ans"],e:"La saine nature implique que la personne est prédisposée à l'adoration d'Allah, en recherche de la vérité et de l'affirmation de la Seigneurie.",s:"Al Fitrah — définition"},
+{q:"D'après le hadith (Bukhari 1358, Muslim 2658), qui change la nature saine de l'enfant ?",o:["Ses parents, qui en font un juif, un chrétien ou un adorateur du feu","L'école","Ses amis uniquement","Personne : elle ne change jamais"],e:"« Chaque enfant naît selon la nature saine, et ce sont ses parents qui en font un juif, un chrétien ou un adorateur du feu. »",s:"Al Fitrah — le hadith"},
+{q:"Quelle comparaison le Prophète ﷺ utilise-t-il dans ce hadith ?",o:["Le bétail qui donne des petits : en voyez-vous naître amputés ?","Une rivière qui change de lit","Un arbre qui perd ses feuilles","Un oiseau qui migre"],e:"« …comme le bétail donne des petits, en voyez-vous naître amputés ? » L'enfant naît parfaitement constitué, sur sa nature saine.",s:"Al Fitrah — le hadith"},
+{q:"Dans le hadith qudsi de ‘Iyad ibn Himar (Muslim 2865), qu'est-ce qu'Allah dit avoir créé ?",o:["Tous Ses serviteurs monothéistes","Des serviteurs égaux en richesse","Seulement des prophètes","Des serviteurs sans libre arbitre"],e:"« J'ai créé tous Mes serviteurs monothéistes mais les diables vinrent à eux et les détournèrent de leur religion. »",s:"Hadith qudsi de ‘Iyad ibn Himar"},
+{q:"Dans ce même hadith, que font les diables aux serviteurs ?",o:["Ils les détournent de leur religion, leur interdisent le licite et leur ordonnent d'attribuer des associés à Allah","Ils leur enseignent la science","Ils les invitent à la prière","Ils protègent leur nature saine"],e:"Les diables détournent les serviteurs, leur interdisent ce qu'Allah leur a permis et leur ordonnent de Lui attribuer un associé, sans qu'Allah ait révélé aucune preuve à ce sujet.",s:"Hadith qudsi de ‘Iyad ibn Himar"},
+{q:"« Chaque enfant naît selon la nature saine » veut-il dire qu'il naît en connaissant la religion ?",o:["Non : Allah dit qu'on sort du ventre de nos mères complètement ignorants (An-Nahl, v. 78)","Oui : il connaît déjà tous les piliers","Oui : il sait déjà lire le Coran","Non : il n'a aucune prédisposition"],e:"L'enfant ne naît pas en connaissant la religion (sourate An-Nahl, v. 78). Sa nature saine implique la connaissance et l'amour de l'islam, son acceptation et la volonté de connaître la vérité.",s:"Al Fitrah — explication"},
+{q:"Avec quoi la saine nature est-elle comparée ?",o:["Le lait : le nouveau-né aime naturellement ce qui convient à son corps","L'eau d'un fleuve","Le sel","Le miel"],e:"Comme le nourrisson aime téter le lait, la saine nature implique la connaissance d'Allah, Son amour et la confirmation de Son unicité.",s:"Al Fitrah — explication"},
+{q:"Quel verset évoque la nature qu'Allah a originellement donnée aux hommes (« pas de changement à la création d'Allah ») ?",o:["Sourate Ar-Rum, v. 30","Sourate Al-Ikhlas, v. 1","Sourate Al-Fatiha, v. 5","Sourate Al-Asr, v. 2"],e:"Sourate Ar-Rum, v. 30 : « Dirige tout ton être vers la religion exclusivement [pour Allah], telle est la nature qu'Allah a originellement donnée aux hommes. »",s:"Al Fitrah — le verset"},
+{q:"Dans le pacte avec les descendants d'Adam (Al A'raf, v. 172-173), quelle question Allah leur pose-t-Il ?",o:["« Ne suis-Je pas votre Seigneur ? » Ils répondirent : « Mais si, nous en témoignons »","« Voulez-vous construire une mosquée ? »","« Jeûnerez-vous trente jours ? »","« Partirez-vous à La Mecque ? »"],e:"Allah tira une descendance des reins des fils d'Adam et les fit témoigner sur eux-mêmes : « Ne suis-Je pas votre Seigneur ? »",s:"Le pacte avec les descendants d'Adam"},
+{q:"Dans le hadith d'Anas (Bukhari 3334, Muslim 2805), que dit Allah à l'homme de l'Enfer ?",o:["J'ai pris de toi l'engagement de ne rien M'associer, mais tu t'es obstiné à le faire","Je t'ai pardonné","Tu es entré par erreur","Tu n'as jamais reçu aucun engagement"],e:"« Je t'ai demandé moins que cela. J'ai pris de toi l'engagement, alors que tu étais dans les reins d'Adam, de ne rien M'associer, mais tu t'es obstiné à le faire ! »",s:"Le pacte avec les descendants d'Adam"},
+{q:"Qui Allah a-t-Il pris à témoin contre les hommes, d'après Ubayy ibn Ka'b ?",o:["Les sept cieux, les sept terres et leur père Adam","Les anges seulement","Les montagnes","Les prophètes seulement"],e:"« Je fais témoigner contre vous les sept cieux et les sept terres ainsi que votre père, afin que vous ne disiez pas au Jour de la Résurrection que vous ne saviez pas. »",s:"Le pacte avec les descendants d'Adam"},
+{q:"Quand Adam demande pourquoi les hommes ne sont pas créés égaux, que répond Allah ?",o:["« J'ai voulu que l'on se montre reconnaissant envers Moi »","« Pour qu'ils se fassent concurrence »","« Parce que Je n'ai pas voulu les rendre égaux »","« Il n'y a pas de raison »"],e:"Adam vit parmi eux des riches, des pauvres, des beaux et des laids. Allah répondit : « J'ai voulu que l'on se montre reconnaissant envers Moi. »",s:"Le pacte avec les descendants d'Adam"},
+{q:"Quels sont les obstacles qui éloignent de la saine nature, d'après le cours ?",o:["La société, les parents, le shaytan","La pauvreté, la maladie, le voyage","Le travail, l'école, le sport","Aucun : la nature saine est indestructible"],e:"Ceux qui se reconvertissent reviennent sur leur saine nature. Les obstacles sont divers : la société, les parents, le shaytan…",s:"Les obstacles à la saine nature"},
+{q:"Que dit le hadith d'Abou Sa'id Al-Khudri sur le serment du Diable et la réponse d'Allah ?",o:["Le Diable jure d'égarer les serviteurs tant que leurs âmes sont dans leurs corps ; Allah jure de leur pardonner tant qu'ils demandent pardon","Le Diable jure de ne plus égarer personne","Allah cesse de pardonner après la mort","Le pardon est réservé aux prophètes"],e:"Hadith rapporté par Ahmad et authentifié par Cheikh Albani (Sahih Targhib n°1617). Le serviteur doit donc toujours demander pardon.",s:"Le serment du Diable"},
+{q:"Qu'est-ce qu'un hadith qudsi, comme celui d'Abou Sa'id Al-Khudri ?",o:["Un hadith dans lequel Allah parle directement","Un hadith faible","Un verset du Coran","Un hadith qui parle uniquement de la prière"],e:"Un hadith qudsi est un hadith où Allah parle directement, rapporté par le Prophète ﷺ.",s:"Le serment du Diable"}
+];
+
+
+var COURSES=[
+ {id:"islam",title:"1. Al Islam",sub:"Définition, 5 piliers, double attestation et 8 conditions de « la ilaha illa Allah »",qs:C1},
+ {id:"degres",title:"2. Les degrés de l'islam",sub:"Islam, Iman et Ihsan : sens, piliers et noms",qs:C2},
+ {id:"finalites",title:"3. Les 5 finalités de la religion",sub:"Cours du 05/11 : religion, vie, raison, filiation, biens",qs:C3},
+ {id:"bases",title:"4. Les bases de la religion",sub:"Cours du 08/10 : la science, ses étapes, ses preuves",qs:C4},
+ {id:"fitrah",title:"5. La saine nature (Al Fitrah)",sub:"La fitra, le pacte avec les descendants d'Adam, les obstacles",qs:C5}
+];
+
+var KEY="quiz-islam-v2", OLD="quiz-islam-pdf1-v1";
+var A, course=null, Q=[], N=0, S=null, cur=-1, locked=false;
+var $=function(id){return document.getElementById(id)};
+
+function fresh(n){var st=[];for(var i=0;i<n;i++)st.push({w:1,streak:0,wrong:0,seen:0});return{st:st,count:0,right:0,firstTry:0,last:-1,queue:[]}}
+function loadAll(){
+  var a={theme:"emeraude",c:{}};
+  try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&d.c)a=d}}catch(e){}
+  // reprise de l'ancienne version (cours 1 seulement)
+  try{if(!a.c.islam){var o=localStorage.getItem(OLD);if(o){var od=JSON.parse(o);if(od&&od.st&&od.st.length===C1.length)a.c.islam=od}}}catch(e){}
+  return a;
+}
+function saveAll(){try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}}
+function state(c){var s=A.c[c.id];if(!s||!s.st||s.st.length!==c.qs.length){s=A.c[c.id]=fresh(c.qs.length)}return s}
+function mastered(s,i){var t=s.st[i];return (t.streak>=1&&t.wrong===0)||t.streak>=2}
+function masteredCount(s){var c=0;for(var i=0;i<s.st.length;i++)if(mastered(s,i))c++;return c}
+
+/* ---------- thème ---------- */
+function applyTheme(){document.documentElement.setAttribute("data-theme",A.theme);$("thm").textContent=A.theme==="clair"?"Thème émeraude":"Thème clair"}
+$("thm").onclick=function(){A.theme=A.theme==="clair"?"emeraude":"clair";applyTheme();saveAll()};
+
+/* ---------- accueil ---------- */
+function showHome(){
+  course=null;
+  $("quiz").classList.add("hidden");$("foot").classList.add("hidden");$("home").classList.remove("hidden");
+  var box=$("courses");box.innerHTML="";
+  COURSES.forEach(function(c){
+    var s=state(c),m=masteredCount(s),n=c.qs.length;
+    var b=document.createElement("button");b.className="course";b.type="button";
+    var t=document.createElement("b");t.textContent=c.title;b.appendChild(t);
+    var sm=document.createElement("small");sm.textContent=c.sub;b.appendChild(sm);
+    var mini=document.createElement("div");mini.className="mini";var sp=document.createElement("span");sp.style.width=(m/n*100)+"%";mini.appendChild(sp);b.appendChild(mini);
+    var meta=document.createElement("div");meta.className="cmeta";
+    var l=document.createElement("span");l.textContent=n+" questions · "+m+" maîtrisées";
+    var r=document.createElement("span");r.className="go";r.textContent=m===n?"Refaire ›":(s.count?"Continuer ›":"Commencer ›");
+    meta.appendChild(l);meta.appendChild(r);b.appendChild(meta);
+    b.onclick=function(){openCourse(c)};
+    box.appendChild(b);
+  });
+}
+
+/* ---------- quiz ---------- */
+function openCourse(c){
+  course=c;Q=c.qs;N=Q.length;S=state(c);
+  $("home").classList.add("hidden");$("quiz").classList.remove("hidden");$("foot").classList.remove("hidden");
+  $("qttl").textContent=c.title;
+  window.scrollTo(0,0);
+  show();
+}
+$("back").onclick=function(){saveAll();showHome()};
+
+function pick(){
+  var pool=[];for(var i=0;i<N;i++)if(!mastered(S,i))pool.push(i);
+  if(!pool.length)return -1;
+  for(var k=0;k<S.queue.length;k++){
+    var it=S.queue[k];
+    if(it.due<=S.count&&it.id!==S.last&&pool.indexOf(it.id)>-1){S.queue.splice(k,1);return it.id}
+  }
+  var cand=pool.filter(function(i){return i!==S.last});
+  if(!cand.length)cand=pool;
+  var tot=0;cand.forEach(function(i){tot+=S.st[i].w});
+  var r=Math.random()*tot;
+  for(var j=0;j<cand.length;j++){r-=S.st[cand[j]].w;if(r<=0)return cand[j]}
+  return cand[cand.length-1];
+}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+function updateBar(){
+  var m=masteredCount(S);
+  $("progTxt").textContent="Maîtrisées : "+m+" / "+N;
+  $("countTxt").textContent="Réponses : "+S.count;
+  $("fill").style.width=(m/N*100)+"%";
+}
+
+function show(){
+  var id=pick();
+  updateBar();
+  if(id<0)return finish();
+  cur=id;locked=false;
+  var q=Q[id],t=S.st[id];
+  $("end").classList.add("hidden");$("card").classList.remove("hidden");
+  var tag=$("tag");
+  if(t.wrong>0){tag.textContent="À revoir";tag.className="tag again"}else{tag.textContent="Question";tag.className="tag"}
+  $("qText").textContent=q.q;
+  $("fb").className="fb hidden";$("next").classList.add("hidden");
+  var box=$("opts");box.innerHTML="";
+  shuffle(q.o.map(function(txt,k){return{txt:txt,ok:k===0}})).forEach(function(op){
+    var b=document.createElement("button");b.className="opt";b.type="button";b.textContent=op.txt;
+    b.onclick=function(){answer(b,op.ok)};
+    b._ok=op.ok;box.appendChild(b);
+  });
+}
+
+function answer(btn,ok){
+  if(locked)return;locked=true;
+  var t=S.st[cur],q=Q[cur];
+  [].forEach.call($("opts").children,function(b){b.disabled=true;if(b._ok)b.classList.add("ok")});
+  if(!ok)btn.classList.add("ko");
+  S.count++;
+  var fb=$("fb");
+  if(ok){
+    S.right++;if(t.seen===0)S.firstTry++;
+    t.streak++;t.w=Math.max(1,t.w/2);
+    fb.className="fb ok";fb.innerHTML="<strong>Correct ✓</strong>";
+  }else{
+    t.wrong++;t.streak=0;t.w=Math.min(t.w+4,12);
+    S.queue=S.queue.filter(function(x){return x.id!==cur});
+    S.queue.push({id:cur,due:S.count+2+Math.floor(Math.random()*2)});
+    fb.className="fb ko";fb.innerHTML="<strong>Pas tout à fait ✗</strong>";
+  }
+  t.seen++;S.last=cur;
+  var ca=document.createElement("span");ca.style.cssText="display:block;margin:2px 0 8px;font-weight:700";ca.textContent="Bonne réponse : "+q.o[0];fb.appendChild(ca);
+  var p=document.createElement("span");p.textContent="Correction : "+q.e;fb.appendChild(p);
+  var s=document.createElement("span");s.className="src";
+  s.textContent=q.s+(ok?"":" · Cette question reviendra bientôt.");fb.appendChild(s);
+  var nx=$("next");nx.classList.remove("hidden");
+  nx.textContent=masteredCount(S)===N?"Voir mon résultat":"Question suivante";
+  try{fb.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}
+  saveAll();updateBar();
+}
+
+function finish(){
+  $("card").classList.add("hidden");
+  var e=$("end");e.classList.remove("hidden");e.innerHTML="";
+  var pct=S.count?Math.round(S.right/S.count*100):0;
+  var h=document.createElement("h2");h.style.cssText="margin:4px 0 4px;font-size:22px";h.textContent="Bravo, ce cours est maîtrisé 🌿";e.appendChild(h);
+  var p=document.createElement("p");p.style.cssText="color:var(--muted);margin:0 0 10px";p.textContent="Qu'Allah facilite ta mémorisation.";e.appendChild(p);
+  [["Réponses données",S.count],["Taux de bonnes réponses",pct+" %"],["Réussies du premier coup",S.firstTry+" / "+N]].forEach(function(r){
+    var d=document.createElement("div");d.style.cssText="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px";
+    var a=document.createElement("span");a.textContent=r[0];var b=document.createElement("b");b.style.color="var(--green)";b.textContent=r[1];
+    d.appendChild(a);d.appendChild(b);e.appendChild(d);
+  });
+  var missed=S.st.map(function(t,i){return{i:i,w:t.wrong}}).filter(function(x){return x.w>0}).sort(function(a,b){return b.w-a.w}).slice(0,4);
+  if(missed.length){
+    var t=document.createElement("p");t.style.cssText="margin:16px 0 4px;font-weight:700";t.textContent="À retenir en priorité :";e.appendChild(t);
+    var ul=document.createElement("ul");ul.style.cssText="margin:0;padding-left:18px;font-size:15px";
+    missed.forEach(function(x){var li=document.createElement("li");li.style.marginBottom="6px";li.textContent=Q[x.i].s+" (ratée "+x.w+" fois)";ul.appendChild(li)});
+    e.appendChild(ul);
+  }
+  var b1=document.createElement("button");b1.className="btn gold";b1.type="button";b1.textContent="Retour aux cours";b1.onclick=showHome;e.appendChild(b1);
+  var b2=document.createElement("button");b2.className="btn light";b2.type="button";b2.textContent="Refaire ce cours";b2.onclick=restart;e.appendChild(b2);
+  updateBar();
+}
+
+function restart(){A.c[course.id]=fresh(course.qs.length);S=A.c[course.id];saveAll();show()}
+$("reset").onclick=restart;
+$("next").onclick=function(){show()};
+
+A=loadAll();applyTheme();showHome();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
