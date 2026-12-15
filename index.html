@@ -35,7 +35,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 <header class="top">
   <div class="brand"><i aria-hidden="true">ق</i> Quiz · Islam</div>
-  <button class="thm" id="thm" type="button">Thème clair</button>
+  <div style="display:flex;gap:8px"><button class="thm" id="adm" type="button">💬 Admin</button><button class="thm" id="thm" type="button">Thème clair</button></div>
 </header>
 <p class="basmala" lang="ar" dir="rtl">بسم الله الرحمن الرحيم</p>
 
@@ -94,8 +94,62 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div id="opts"></div>
     <div id="fb" class="fb hidden" role="status"></div>
     <button class="btn hidden" id="next" type="button">Question suivante</button>
+    <button class="btn light hidden" id="report" type="button">💬 Signaler une correction sur cette question</button>
   </main>
   <section class="card hidden" id="end"></section>
+</section>
+
+
+<section id="admin" class="hidden">
+<style>
+.ad-card{background:var(--card);color:var(--ink);border-radius:22px;padding:18px;margin-top:14px;box-shadow:var(--shadow)}
+.ad-card h2{margin:0 0 4px;font-size:20px}
+.ad-card p{margin:0 0 12px;color:var(--muted);font-size:14.5px}
+.fld{display:block;width:100%;padding:12px 13px;margin:0 0 10px;border:2px solid var(--line);border-radius:12px;background:var(--opt);color:var(--ink);font:inherit;font-size:16px}
+.fld:focus{outline:none;border-color:var(--gold)}
+.tabs{display:flex;gap:8px;margin:0 0 12px}
+.tabs button{flex:1;padding:10px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-weight:700}
+.tabs button.on{background:var(--btn);color:var(--btn-fg);border-color:var(--btn)}
+.err{color:var(--ko-fg);font-size:14px;margin:0 0 8px;min-height:1em}
+.chat{max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px;margin:6px 0 12px}
+.msg{max-width:88%;padding:10px 12px;border-radius:14px;background:var(--opt);border:1px solid var(--line)}
+.msg.me{align-self:flex-end;background:var(--ok-bg)}
+.msg .mh{font-size:12px;color:var(--muted);margin-bottom:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg .mt{white-space:pre-wrap;word-wrap:break-word;font-size:15.5px}
+.msg .ref{display:inline-block;background:var(--tagbg);color:var(--tagfg);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
+.msg .ma{margin-top:6px;display:flex;gap:12px}
+.msg .ma button{background:none;border:0;color:var(--tagfg);cursor:pointer;font-size:13px;padding:6px 0;text-decoration:underline}
+.sendrow{display:flex;gap:8px;align-items:flex-end}
+.sendrow textarea{flex:1;min-height:48px;resize:vertical;margin:0}
+.sendrow .btn{width:auto;margin:0;padding:12px 18px}
+.toolrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.toolrow .btn{width:auto;margin:0;font-size:14px;padding:10px 14px;min-height:42px}
+.empty{color:var(--muted);text-align:center;padding:16px 0;font-size:14.5px}
+</style>
+  <div class="qtop"><button class="back" id="adback" type="button">‹ Retour</button><div class="qttl">Admin · Corrections</div></div>
+
+  <div class="ad-card" id="auth">
+    <h2>Espace admin</h2>
+    <p>Réservé à Ahmed et à la responsable du cours, pour discuter des corrections à apporter.</p>
+    <div class="tabs"><button id="tabin" class="on" type="button">Connexion</button><button id="tabup" type="button">Créer mon compte</button></div>
+    <input class="fld" id="fname" type="text" placeholder="Prénom" autocomplete="username" autocapitalize="words">
+    <input class="fld" id="fpass" type="password" placeholder="Mot de passe (6 caractères min.)" autocomplete="current-password">
+    <input class="fld hidden" id="fcode" type="text" placeholder="Code d'accès admin" autocomplete="off" autocapitalize="off">
+    <div class="err" id="aerr" role="alert"></div>
+    <button class="btn gold" id="fgo" type="button">Se connecter</button>
+  </div>
+
+  <div class="ad-card hidden" id="chatbox">
+    <h2 id="who">Discussion</h2>
+    <p>Écris ici les corrections à faire. Tu peux copier un message ou toute la discussion pour me la donner.</p>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div class="sendrow"><textarea class="fld" id="mtext" rows="2" placeholder="Ton message…"></textarea><button class="btn gold" id="msend" type="button">Envoyer</button></div>
+    <div class="toolrow">
+      <button class="btn light" id="copyall" type="button">📋 Copier toute la discussion</button>
+      <button class="btn light" id="logout" type="button">Déconnexion</button>
+    </div>
+    <div class="err" id="cerr" role="alert"></div>
+  </div>
 </section>
 
 <style>
@@ -106,6 +160,30 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 </div>
 
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,deleteUser} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {getFirestore,doc,setDoc,getDoc,collection,addDoc,query,orderBy,limit,onSnapshot,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+var app=initializeApp({apiKey:"AIzaSyBc-gjfwgEkJRg3lo1bmkWXmv3FS82RjX0",authDomain:"quiz-islam-28a0e.firebaseapp.com",projectId:"quiz-islam-28a0e",storageBucket:"quiz-islam-28a0e.firebasestorage.app",messagingSenderId:"717149905087",appId:"1:717149905087:web:838166e15bcf892b34660a"});
+var auth=getAuth(app),db=getFirestore(app);
+window.FB={
+  onUser:function(cb){return onAuthStateChanged(auth,cb)},
+  login:function(email,pw){return signInWithEmailAndPassword(auth,email,pw)},
+  register:async function(email,pw,name,code){
+    var c=await createUserWithEmailAndPassword(auth,email,pw);
+    try{await setDoc(doc(db,"staff",c.user.uid),{name:name,code:code})}
+    catch(e){try{await deleteUser(c.user)}catch(x){}; var er=new Error("bad-code");er.code="bad-code";throw er}
+    return c;
+  },
+  staffName:async function(uid){var s=await getDoc(doc(db,"staff",uid));return s.exists()?s.data().name:null},
+  logout:function(){return signOut(auth)},
+  current:function(){return auth.currentUser},
+  watch:function(cb,errcb){return onSnapshot(query(collection(db,"messages"),orderBy("ts"),limit(300)),function(s){cb(s.docs.map(function(d){var x=d.data();return{id:d.id,uid:x.uid,name:x.name,text:x.text,ref:x.ref||"",ts:x.ts&&x.ts.toMillis?x.ts.toMillis():Date.now()}}))},errcb)},
+  send:function(uid,name,text,ref){return addDoc(collection(db,"messages"),{uid:uid,name:name,text:text,ref:ref||"",ts:serverTimestamp()})},
+  del:function(id){return deleteDoc(doc(db,"messages",id))}
+};
+window.dispatchEvent(new Event("fb-ready"));
+</script>
 <script>
 var C1=[
 {q:"Le mot « Islam » vient de la racine Sin-Lam-Mim, qui forme le verbe « salima ». Que signifie ce verbe ?",o:["Être préservé","Combattre","Voyager","Apprendre"],e:"Le verbe « salima » signifie « être préservé ». De là viennent salim (en bonne santé), salam (paix) et islam.",s:"Définition — sens linguistique"},
@@ -294,7 +372,7 @@ function show(){
   var tag=$("tag");
   if(t.wrong>0){tag.textContent="À revoir";tag.className="tag again"}else{tag.textContent="Question";tag.className="tag"}
   $("qText").textContent=q.q;
-  $("fb").className="fb hidden";$("next").classList.add("hidden");
+  $("fb").className="fb hidden";$("next").classList.add("hidden");$("report").classList.add("hidden");
   var box=$("opts");box.innerHTML="";
   shuffle(q.o.map(function(txt,k){return{txt:txt,ok:k===0}})).forEach(function(op){
     var b=document.createElement("button");b.className="opt";b.type="button";b.textContent=op.txt;
@@ -325,6 +403,7 @@ function answer(btn,ok){
   var p=document.createElement("span");p.textContent="Correction : "+q.e;fb.appendChild(p);
   var s=document.createElement("span");s.className="src";
   s.textContent=q.s+(ok?"":" · Cette question reviendra bientôt.");fb.appendChild(s);
+  $("report").classList.remove("hidden");
   var nx=$("next");nx.classList.remove("hidden");
   nx.textContent=masteredCount(S)===N?"Voir mon résultat":"Question suivante";
   try{fb.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}
@@ -357,6 +436,132 @@ function finish(){
 function restart(){A.c[course.id]=fresh(course.qs.length);S=A.c[course.id];saveAll();show()}
 $("reset").onclick=restart;
 $("next").onclick=function(){show()};
+
+
+/* ---------- admin / chat ---------- */
+var user=null,uname="",unsub=null,draftRef="",fbOK=false,mode="in",prev="home",lastMsgs=[];
+function slug(n){var s=n.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");return s}
+function fmt(ms){var d=new Date(ms);return d.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
+function copyText(t){
+  var done=function(){toast("Copié ✓")};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallbackCopy(t);done()})}
+  else{fallbackCopy(t);done()}
+}
+function fallbackCopy(t){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(a)}
+var tt=null;
+function toast(m){var e=$("cerr");e.style.color="var(--ok-fg)";e.textContent=m;clearTimeout(tt);tt=setTimeout(function(){e.textContent="";e.style.color=""},1800)}
+function errMsg(e){
+  var c=(e&&e.code)||"";
+  if(c==="bad-code")return "Code d'accès incorrect.";
+  if(c.indexOf("email-already-in-use")>-1)return "Ce prénom est déjà pris : utilise « Connexion ».";
+  if(c.indexOf("weak-password")>-1)return "Mot de passe trop court (6 caractères minimum).";
+  if(c.indexOf("invalid-credential")>-1||c.indexOf("wrong-password")>-1||c.indexOf("user-not-found")>-1)return "Prénom ou mot de passe incorrect.";
+  if(c.indexOf("network")>-1)return "Pas de connexion internet.";
+  if(c.indexOf("too-many")>-1)return "Trop d'essais, réessaie dans un moment.";
+  return "Erreur : "+(c||"inconnue");
+}
+function setMode(m){
+  mode=m;$("tabin").className=m==="in"?"on":"";$("tabup").className=m==="up"?"on":"";
+  $("fcode").classList.toggle("hidden",m!=="up");
+  $("fgo").textContent=m==="in"?"Se connecter":"Créer mon compte";
+  $("fpass").autocomplete=m==="in"?"current-password":"new-password";
+  $("aerr").textContent="";
+}
+$("tabin").onclick=function(){setMode("in")};
+$("tabup").onclick=function(){setMode("up")};
+
+function openAdmin(ref){
+  prev=(!$("quiz").classList.contains("hidden"))?"quiz":"home";
+  if(ref!==undefined)draftRef=ref||"";
+  $("home").classList.add("hidden");$("quiz").classList.add("hidden");$("foot").classList.add("hidden");
+  $("admin").classList.remove("hidden");window.scrollTo(0,0);
+  if(!window.FB){$("aerr").textContent="Chat indisponible (connexion internet requise la première fois).";}
+  renderAdmin();
+}
+function closeAdmin(){
+  $("admin").classList.add("hidden");
+  if(prev==="quiz"&&course){$("quiz").classList.remove("hidden");$("foot").classList.remove("hidden")}
+  else{showHome()}
+}
+$("adm").onclick=function(){openAdmin("")};
+$("adback").onclick=closeAdmin;
+$("report").onclick=function(){
+  var q=Q[cur];
+  openAdmin(course.title+" — "+q.s+" — « "+q.q+" »");
+  $("mtext").value="";
+  setTimeout(function(){$("mtext").focus()},50);
+};
+
+function renderAdmin(){
+  var logged=!!user&&!!uname;
+  $("auth").classList.toggle("hidden",logged);$("chatbox").classList.toggle("hidden",!logged);
+  if(logged){$("who").textContent="Discussion · "+uname;startWatch();renderDraft()}
+}
+function renderDraft(){
+  var ph=draftRef?"Correction pour : "+draftRef+"\n(écris ce qui doit changer)":"Ton message…";
+  $("mtext").placeholder=ph;
+}
+function startWatch(){
+  if(unsub||!window.FB)return;
+  unsub=FB.watch(function(list){lastMsgs=list;renderChat(list)},function(e){$("cerr").textContent="Accès refusé ou hors ligne."});
+}
+function stopWatch(){if(unsub){unsub();unsub=null}lastMsgs=[];$("chat").innerHTML=""}
+function renderChat(list){
+  var box=$("chat");var atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+  box.innerHTML="";
+  if(!list.length){var e=document.createElement("div");e.className="empty";e.textContent="Aucun message pour l'instant.";box.appendChild(e);return}
+  list.forEach(function(m){
+    var d=document.createElement("div");d.className="msg"+(user&&m.uid===user.uid?" me":"");
+    var mh=document.createElement("div");mh.className="mh";
+    var nm=document.createElement("b");nm.textContent=m.name;mh.appendChild(nm);
+    var dt=document.createElement("span");dt.textContent=fmt(m.ts);mh.appendChild(dt);
+    d.appendChild(mh);
+    if(m.ref){var r=document.createElement("div");r.className="ref";r.textContent=m.ref;d.appendChild(r)}
+    var t=document.createElement("div");t.className="mt";t.textContent=m.text;d.appendChild(t);
+    var ma=document.createElement("div");ma.className="ma";
+    var cp=document.createElement("button");cp.type="button";cp.textContent="Copier";cp.onclick=function(){copyText(msgLine(m))};ma.appendChild(cp);
+    if(user&&m.uid===user.uid){var dl=document.createElement("button");dl.type="button";dl.textContent="Supprimer";dl.onclick=function(){if(confirm("Supprimer ce message ?"))FB.del(m.id)};ma.appendChild(dl)}
+    d.appendChild(ma);box.appendChild(d);
+  });
+  if(atBottom||list.length)box.scrollTop=box.scrollHeight;
+}
+function msgLine(m){return "["+fmt(m.ts)+"] "+m.name+(m.ref?" ("+m.ref+")":"")+" : "+m.text}
+$("copyall").onclick=function(){copyText(lastMsgs.map(msgLine).join("\n\n"))};
+
+$("fgo").onclick=async function(){
+  if(!window.FB){$("aerr").textContent="Chat indisponible : connexion internet requise.";return}
+  var n=$("fname").value.trim(),p=$("fpass").value,s=slug(n);
+  if(!s){$("aerr").textContent="Entre ton prénom.";return}
+  if(p.length<6){$("aerr").textContent="Mot de passe : 6 caractères minimum.";return}
+  var email=s+"@quizislam.app";
+  $("fgo").disabled=true;$("aerr").textContent="";
+  try{
+    if(mode==="in")await FB.login(email,p);
+    else{var code=$("fcode").value.trim();if(!code){$("aerr").textContent="Entre le code d'accès admin.";$("fgo").disabled=false;return}registering=true;try{await FB.register(email,p,n,code)}finally{registering=false}handleUser(FB.current())}
+  }catch(e){$("aerr").textContent=errMsg(e)}
+  $("fgo").disabled=false;
+};
+$("logout").onclick=function(){stopWatch();FB.logout()};
+async function sendMsg(){
+  var t=$("mtext").value.trim();if(!t||!user)return;
+  $("msend").disabled=true;
+  try{await FB.send(user.uid,uname,t,draftRef);$("mtext").value="";draftRef="";renderDraft()}
+  catch(e){$("cerr").style.color="";$("cerr").textContent="Envoi impossible : "+((e&&e.code)||"erreur")}
+  $("msend").disabled=false;
+}
+$("msend").onclick=sendMsg;
+var registering=false;
+async function handleUser(u){
+  if(!u){user=null;uname="";stopWatch();renderAdmin();return}
+  var nm=null;try{nm=await FB.staffName(u.uid)}catch(e){}
+  if(!nm){user=null;uname="";await FB.logout();$("aerr").textContent="Ce compte n'a pas accès à l'espace admin.";renderAdmin();return}
+  user=u;uname=nm;renderAdmin();
+}
+function bindFB(){
+  if(fbOK||!window.FB)return;fbOK=true;
+  FB.onUser(function(u){if(registering)return;handleUser(u)});
+}
+if(window.FB)bindFB();else window.addEventListener("fb-ready",bindFB);
 
 A=loadAll();applyTheme();showHome();
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
