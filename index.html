@@ -65,7 +65,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div id="pad" class="hidden">
       <div class="tabs"><button id="tabin" class="on" type="button">Connexion</button><button id="tabup" type="button">Créer mon compte</button></div>
       <input class="fld" id="fname" type="text" placeholder="Prénom" autocomplete="username" autocapitalize="words">
-      <input class="fld" id="fpass" type="password" placeholder="Mot de passe (6 caractères min.)" autocomplete="current-password">
+      <div class="pwrap"><input class="fld" id="fpass" type="password" placeholder="Mot de passe (6 caractères min.)" autocomplete="current-password"><button type="button" id="eye" class="eye" aria-label="Afficher le mot de passe" aria-pressed="false">👁</button></div>
       <input class="fld hidden" id="fcode" type="text" placeholder="Code d'accès admin" autocomplete="off" autocapitalize="off">
       <div class="err" id="aerr" role="alert"></div>
       <button class="btn gold" id="fgo" type="button">Se connecter</button>
@@ -133,6 +133,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tabs{display:flex;gap:8px;margin:0 0 12px}
 .tabs button{flex:1;padding:10px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-weight:700}
 .tabs button.on{background:var(--btn);color:var(--btn-fg);border-color:var(--btn)}
+.pwrap{position:relative}.pwrap .fld{padding-right:52px}.eye{position:absolute;right:6px;top:3px;width:44px;height:44px;border:0;background:none;font-size:20px;cursor:pointer;opacity:.7}.eye[aria-pressed=true]{opacity:1}
+.attach{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;font-size:13.5px;color:var(--ink)}
+.attach label{cursor:pointer;background:var(--tagbg);color:var(--tagfg);border-radius:999px;padding:8px 12px;font-weight:700;min-height:40px;display:inline-flex;align-items:center}
+.fbtn{display:block;margin-top:6px;background:var(--tagbg);color:var(--tagfg);border:0;border-radius:10px;padding:8px 10px;cursor:pointer;font-weight:700;font-size:13.5px;text-align:left}
 .err{color:var(--ko-fg);font-size:14px;margin:0 0 8px;min-height:1em}
 .chat{max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px;margin:6px 0 12px}
 .msg{max-width:88%;padding:10px 12px;border-radius:14px;background:var(--opt);border:1px solid var(--line)}
@@ -167,6 +171,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <p>Écris ici les corrections à faire. Tu peux copier un message ou toute la discussion pour me la donner.</p>
     <div class="chat" id="chat" aria-live="polite"></div>
     <div class="sendrow"><textarea class="fld" id="mtext" rows="2" placeholder="Ton message…"></textarea><button class="btn gold" id="msend" type="button">Envoyer</button></div>
+    <div class="attach"><label for="mfile">📎 Joindre un document</label><input id="mfile" type="file" class="hidden" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg"><span id="fname3"></span><button type="button" id="fclear" class="back hidden" style="min-height:36px;padding:4px 10px">✕</button></div>
     <div class="toolrow">
       <button class="btn light" id="copyall" type="button">📋 Copier toute la discussion</button>
       <button class="btn light" id="logout" type="button">Déconnexion</button>
@@ -208,6 +213,22 @@ window.FB={
   watchStudents:function(cb,err){return onSnapshot(collection(db,"students"),function(s){cb(s.docs.map(function(d){var x=d.data();return{uid:d.id,name:x.name,code:x.code}}))},err)},
   watchProgress:function(cb,err){return onSnapshot(collection(db,"progress"),function(s){var m={};s.docs.forEach(function(d){var x=d.data();m[d.id]={data:x.data,updated:x.updated&&x.updated.toMillis?x.updated.toMillis():0}});cb(m)},err)},
   removeStudent:async function(uid){await deleteDoc(doc(db,"students",uid));try{await deleteDoc(doc(db,"progress",uid))}catch(e){}},
+  sendFile:async function(uid,file,onp){
+    var b64=await new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1]||"")};r.onerror=rej;r.readAsDataURL(file)});
+    var CH=700000,total=Math.max(1,Math.ceil(b64.length/CH)),fid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    for(var i=0;i<total;i++){
+      await setDoc(doc(db,"files",fid+"_"+i),{fid:fid,n:i,total:total,name:file.name,type:file.type||"application/octet-stream",data:b64.slice(i*CH,(i+1)*CH),uid:uid});
+      if(onp)onp(i+1,total);
+    }
+    return{id:fid,name:file.name,type:file.type||"application/octet-stream",size:file.size,total:total};
+  },
+  getFile:async function(f){
+    var parts=[];
+    for(var i=0;i<f.total;i++){var s=await getDoc(doc(db,"files",f.id+"_"+i));if(!s.exists())throw new Error("missing");parts.push(s.data().data)}
+    var bin=atob(parts.join("")),arr=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)arr[k]=bin.charCodeAt(k);
+    return new Blob([arr],{type:f.type});
+  },
+  delFile:async function(f){for(var i=0;i<f.total;i++){try{await deleteDoc(doc(db,"files",f.id+"_"+i))}catch(e){}}},
   saveProgress:function(uid,name,str){return setDoc(doc(db,"progress",uid),{name:name,data:str,updated:serverTimestamp()})},
   loadProgress:async function(uid){var s=await getDoc(doc(db,"progress",uid));return s.exists()?s.data().data:null},
   onUser:function(cb){return onAuthStateChanged(auth,cb)},
@@ -221,8 +242,8 @@ window.FB={
   staffName:async function(uid){var s=await getDoc(doc(db,"staff",uid));return s.exists()?s.data().name:null},
   logout:function(){return signOut(auth)},
   current:function(){return auth.currentUser},
-  watch:function(cb,errcb){return onSnapshot(query(collection(db,"messages"),orderBy("ts"),limit(300)),function(s){cb(s.docs.map(function(d){var x=d.data();return{id:d.id,uid:x.uid,name:x.name,text:x.text,ref:x.ref||"",ts:x.ts&&x.ts.toMillis?x.ts.toMillis():Date.now()}}))},errcb)},
-  send:function(uid,name,text,ref){return addDoc(collection(db,"messages"),{uid:uid,name:name,text:text,ref:ref||"",ts:serverTimestamp()})},
+  watch:function(cb,errcb){return onSnapshot(query(collection(db,"messages"),orderBy("ts"),limit(300)),function(s){cb(s.docs.map(function(d){var x=d.data();return{id:d.id,uid:x.uid,name:x.name,text:x.text,file:x.file||null,ref:x.ref||"",ts:x.ts&&x.ts.toMillis?x.ts.toMillis():Date.now()}}))},errcb)},
+  send:function(uid,name,text,ref,file){var o={uid:uid,name:name,text:text,ref:ref||"",ts:serverTimestamp()};if(file)o.file=file;return addDoc(collection(db,"messages"),o)},
   del:function(id){return deleteDoc(doc(db,"messages",id))}
 };
 window.dispatchEvent(new Event("fb-ready"));
@@ -575,14 +596,20 @@ function renderChat(list){
     d.appendChild(mh);
     if(m.ref){var r=document.createElement("div");r.className="ref";r.textContent=m.ref;d.appendChild(r)}
     var t=document.createElement("div");t.className="mt";t.textContent=m.text;d.appendChild(t);
+    if(m.file){var fb=document.createElement("button");fb.type="button";fb.className="fbtn";fb.textContent="📎 "+m.file.name+" ("+Math.max(1,Math.round(m.file.size/1024))+" Ko) — Télécharger";
+      fb.onclick=async function(){fb.disabled=true;var o=fb.textContent;fb.textContent="Téléchargement…";
+        try{var bl=await FB.getFile(m.file);var u=URL.createObjectURL(bl);var a=document.createElement("a");a.href=u;a.download=m.file.name;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+        catch(e){toast("Fichier introuvable")}
+        fb.textContent=o;fb.disabled=false};
+      d.appendChild(fb)}
     var ma=document.createElement("div");ma.className="ma";
     var cp=document.createElement("button");cp.type="button";cp.textContent="Copier";cp.onclick=function(){copyText(msgLine(m))};ma.appendChild(cp);
-    if(user&&m.uid===user.uid){var dl=document.createElement("button");dl.type="button";dl.textContent="Supprimer";dl.onclick=function(){if(confirm("Supprimer ce message ?"))FB.del(m.id)};ma.appendChild(dl)}
+    if(user&&m.uid===user.uid){var dl=document.createElement("button");dl.type="button";dl.textContent="Supprimer";dl.onclick=function(){if(confirm("Supprimer ce message ?")){FB.del(m.id);if(m.file)FB.delFile(m.file)}};ma.appendChild(dl)}
     d.appendChild(ma);box.appendChild(d);
   });
   if(atBottom||list.length)box.scrollTop=box.scrollHeight;
 }
-function msgLine(m){return "["+fmt(m.ts)+"] "+m.name+(m.ref?" ("+m.ref+")":"")+" : "+m.text}
+function msgLine(m){return "["+fmt(m.ts)+"] "+m.name+(m.ref?" ("+m.ref+")":"")+" : "+m.text+(m.file?" [document : "+m.file.name+"]":"")}
 $("copyall").onclick=function(){copyText(lastMsgs.map(msgLine).join("\n\n"))};
 
 $("fgo").onclick=async function(){
@@ -599,11 +626,22 @@ $("fgo").onclick=async function(){
   $("fgo").disabled=false;
 };
 $("logout").onclick=function(){stopWatch();FB.logout()};
+var pendingFile=null;
+$("mfile").onchange=function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  if(f.size>8*1024*1024){$("cerr").style.color="";$("cerr").textContent="Fichier trop gros (8 Mo maximum).";this.value="";return}
+  pendingFile=f;$("fname3").textContent=f.name;$("fclear").classList.remove("hidden");$("cerr").textContent="";
+};
+$("fclear").onclick=function(){pendingFile=null;$("mfile").value="";$("fname3").textContent="";$("fclear").classList.add("hidden")};
 async function sendMsg(){
-  var t=$("mtext").value.trim();if(!t||!user)return;
-  $("msend").disabled=true;
-  try{await FB.send(user.uid,uname,t,draftRef);$("mtext").value="";draftRef="";renderDraft()}
-  catch(e){$("cerr").style.color="";$("cerr").textContent="Envoi impossible : "+((e&&e.code)||"erreur")}
+  var t=$("mtext").value.trim();if((!t&&!pendingFile)||!user)return;
+  $("msend").disabled=true;$("cerr").style.color="";$("cerr").textContent="";
+  try{
+    var fi=null;
+    if(pendingFile){fi=await FB.sendFile(user.uid,pendingFile,function(i,n){$("cerr").textContent="Envoi du document… "+i+"/"+n})}
+    await FB.send(user.uid,uname,t,draftRef,fi);
+    $("mtext").value="";draftRef="";renderDraft();$("fclear").onclick();$("cerr").textContent="";
+  }catch(e){$("cerr").style.color="";$("cerr").textContent="Envoi impossible : "+((e&&e.code)||"erreur")}
   $("msend").disabled=false;
 }
 $("msend").onclick=sendMsg;
@@ -643,6 +681,7 @@ function bindFB(){
   FB.onUser(function(u){if(registering)return;handleUser(u)});
 }
 /* onglets connexion */
+$("eye").onclick=function(){var p=$("fpass"),on=p.type==="password";p.type=on?"text":"password";this.setAttribute("aria-pressed",on?"true":"false");this.textContent=on?"🙈":"👁";this.setAttribute("aria-label",on?"Masquer le mot de passe":"Afficher le mot de passe")};
 $("tabst").onclick=function(){$("tabst").className="on";$("tabad").className="";$("pst").classList.remove("hidden");$("pad").classList.add("hidden")};
 $("tabad").onclick=function(){$("tabad").className="on";$("tabst").className="";$("pad").classList.remove("hidden");$("pst").classList.add("hidden")};
 $("stgo").onclick=async function(){
