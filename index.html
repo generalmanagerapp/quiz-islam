@@ -50,6 +50,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .mini span{display:block;height:100%;background:var(--green);border-radius:7px}
 .cmeta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:7px}
 .go{color:var(--tagfg);font-weight:700}
+#courses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#courses .course{margin:0;padding:13px 12px;border-radius:16px;display:flex;flex-direction:column;align-items:stretch}
+#courses .course b{font-size:15.5px;line-height:1.3;overflow-wrap:anywhere}
+#courses .course small{font-size:12.5px;line-height:1.4}
+#courses .mini{margin-top:auto}
+#courses .cmeta{flex-direction:column;gap:2px;font-size:12px}
 </style>
 <section id="login" class="hidden">
   <div class="ad-card">
